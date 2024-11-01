@@ -13,13 +13,13 @@ public class ArchTests
     private const string DomainsAssembly = RootNamespace + ".Domains";
 
     private static readonly Assembly[] Assemblies =
-    [
+    {
         Assembly.Load(AppAssembly),
         Assembly.Load(ViewsAssembly),
         Assembly.Load(InfrastructuresAssembly),
         Assembly.Load(PresentationsAssembly),
         Assembly.Load(DomainsAssembly),
-    ];
+    };
 
 
     [Test]

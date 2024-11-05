@@ -1,8 +1,11 @@
+using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CommandLine;
+using Microsoft.CodeAnalysis;
 using Mma.Client.Views;
 using Serilog;
 
@@ -35,6 +38,7 @@ public partial class App : Application
                 })
                 .WithParsed(options =>
                 {
+
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;

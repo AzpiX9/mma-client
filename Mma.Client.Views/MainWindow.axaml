@@ -4,6 +4,20 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Mma.Client.Views.MainWindow"
-        Title="Stub UE36-AI">
-    Bienvenue dans ce stub pour l'AI
+        Title="MMA Client"
+        >
+    <TabControl>
+        <TabItem Header="Occupation Actuelle">
+            <Grid RowDefinitions="*,100">
+                <StackPanel Grid.Row="0" Background="Aqua"/>
+                <StackPanel Grid.Row="1" Background="Red"/>
+            </Grid>
+        </TabItem>
+        <TabItem Header="Demande de réservation">
+            <Grid ColumnDefinitions="40,*">
+                <StackPanel Grid.Column="0" Background="Yellow"/>
+                <StackPanel Grid.Column="1" Background="Green"/>
+            </Grid>
+        </TabItem>
+    </TabControl>
 </Window>

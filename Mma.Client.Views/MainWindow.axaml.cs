@@ -1,9 +1,10 @@
 using Avalonia.Controls;
+using Mma.Client.Presentations;
 using Serilog;
 
 namespace Mma.Client.Views;
 
-public partial class MainWindow : Window
+public partial class MainWindow : Window, IMainView
 {
     public MainWindow()
     {

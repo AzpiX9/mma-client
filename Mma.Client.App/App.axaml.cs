@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -13,6 +14,8 @@ namespace Mma.Client.App;
 
 public partial class App : Application
 {
+    private static string PREFIX = @"../../../";
+
     private static readonly ILogger Logger = new LoggerConfiguration()
         .WriteTo
         .Console()
@@ -38,6 +41,11 @@ public partial class App : Application
                 })
                 .WithParsed(options =>
                 {
+                    if(!Check(options.PathArg, options.RoomArg)){
+                        desktop.MainWindow = new Window();
+                        desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
+                        return;
+                    }
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
@@ -48,5 +56,13 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private bool Check(string? path, string? roomId)
+    {
+        Console.WriteLine(path+" "+roomId);
+
+        return Path.Exists(PREFIX + path);
+
     }
 }

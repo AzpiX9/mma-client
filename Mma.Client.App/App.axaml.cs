@@ -7,6 +7,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CommandLine;
 using Microsoft.CodeAnalysis;
+using Mma.Client.Infrastructures;
 using Mma.Client.Views;
 using Serilog;
 
@@ -14,7 +15,7 @@ namespace Mma.Client.App;
 
 public partial class App : Application
 {
-    private static string PREFIX = @"../../../";
+    private static string PREFIX = @"..\..\..\";
 
     private static readonly ILogger Logger = new LoggerConfiguration()
         .WriteTo
@@ -44,9 +45,15 @@ public partial class App : Application
                     if(!Check(options.PathArg, options.RoomArg)){
                         desktop.MainWindow = new Window();
                         desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
+                        Logger.Warning("Invalid given args");
                         return;
                     }
 
+                    var roomRepo = new RoomCsvRepo(PREFIX+options.PathArg+"rooms.csv");
+                    var room = roomRepo.RetrieveAll();
+
+                    var userRepo = new UserCsvRepo();
+                    var calRepo = new EvsCalRepo();
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
@@ -60,9 +67,7 @@ public partial class App : Application
 
     private bool Check(string? path, string? roomId)
     {
-        Console.WriteLine(path+" "+roomId);
-
+        //TODO: Vérifier aussi l'id de la room si elle existe
         return Path.Exists(PREFIX + path);
-
     }
 }

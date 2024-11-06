@@ -1,15 +1,19 @@
+﻿using Mma.Client.Infrastructures;
+
 namespace Mma.Client.Infrastructures.Tests;
 
-public class Tests
+public class RoomCsvRepoTest
 {
+
     [SetUp]
     public void Setup()
     {
+
     }
 
     [Test]
-    public void Test1()
+    public void METHOD()
     {
-        Assert.Pass();
+
     }
 }

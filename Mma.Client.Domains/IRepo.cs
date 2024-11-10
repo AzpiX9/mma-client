@@ -3,6 +3,8 @@
 public interface IRepo<T>
 {
     void Read();
+
     IList<T> RetrieveAll();
-    T GetById(int id);
+
+    T this[string id]{get;}
 }

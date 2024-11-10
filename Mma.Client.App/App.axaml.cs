@@ -1,13 +1,15 @@
 using System;
 using System.IO;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CommandLine;
-using Microsoft.CodeAnalysis;
-using Mma.Client.Infrastructures;
+using Mma.Client.Domains;
+using Mma.Client.Domains.eventManager;
+using Mma.Client.Domains.objects;
+using Mma.Client.Infrastructures.filesManager;
+using Mma.Client.Presentations;
 using Mma.Client.Views;
 using Serilog;
 
@@ -15,7 +17,8 @@ namespace Mma.Client.App;
 
 public partial class App : Application
 {
-    private static string PREFIX = @"..\..\..\";
+    private static string _prefix = @"..\..\..\"; //TODO: Peut être adapter en chemin absolu
+    private Room _room;
 
     private static readonly ILogger Logger = new LoggerConfiguration()
         .WriteTo
@@ -49,15 +52,18 @@ public partial class App : Application
                         return;
                     }
 
-                    var roomRepo = new RoomCsvRepo(PREFIX+options.PathArg+"rooms.csv");
-                    var room = roomRepo.RetrieveAll();
 
-                    var userRepo = new UserCsvRepo();
-                    var calRepo = new EvsCalRepo();
+                    //var userRepo = new UserCsvRepo();
+                    var calRepo = new EvsCalRepo(_prefix+options.PathArg+"Event.ics",options.RoomArg);
+                    calRepo.Read();
+                    var manager = new EventManager(calRepo.RetrieveAll());
+
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
-                    _mainWindow.DoSomething();
+
+                    var presenter = new MainPresenter(_mainWindow,manager);
+                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(_room.IdRoom);
                 });
 
         }
@@ -67,7 +73,16 @@ public partial class App : Application
 
     private bool Check(string? path, string? roomId)
     {
-        //TODO: Vérifier aussi l'id de la room si elle existe
-        return Path.Exists(PREFIX + path);
+        IRepo<Room> roomRepo = new RoomCsvRepo(_prefix + path + "rooms.csv");
+        try
+        {
+            _room = roomRepo[roomId];
+        }
+        catch (Exception e) //TODO: Utiliser une exception personnalisée
+        {
+            Logger.Error("Room does not exist");
+        }
+
+        return Path.Exists(_prefix + path) && roomRepo.RetrieveAll().Contains(_room);
     }
 }

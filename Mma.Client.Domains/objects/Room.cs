@@ -1,4 +1,4 @@
-﻿namespace Mma.Client.Domains;
+﻿namespace Mma.Client.Domains.objects;
 
 public class Room
 {
@@ -15,7 +15,8 @@ public class Room
 
     public string IdRoom
     {
-        get => _idRoom; set => _idRoom = value;
+        get => _idRoom;
+        set => _idRoom = value;
     }
 
     public string Nom

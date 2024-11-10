@@ -1,6 +1,7 @@
 ﻿using Mma.Client.Domains;
+using Mma.Client.Domains.objects;
 
-namespace Mma.Client.Infrastructures;
+namespace Mma.Client.Infrastructures.filesManager;
 
 public class RoomCsvRepo : IRepo<Room>
 {
@@ -10,6 +11,7 @@ public class RoomCsvRepo : IRepo<Room>
     public RoomCsvRepo(string filePath)
     {
         _filePath = filePath;
+        Read();
     }
 
     public void Read()
@@ -26,7 +28,7 @@ public class RoomCsvRepo : IRepo<Room>
                     _rooms.Add(new Room(lineSplit[0],lineSplit[1],int.Parse(lineSplit[2])));
                 }
             }
-            catch (Exception e)
+            catch (IOException e)
             {
                 Console.WriteLine(e);
                 throw;
@@ -36,5 +38,7 @@ public class RoomCsvRepo : IRepo<Room>
 
     public IList<Room> RetrieveAll() => _rooms;
 
-    public Room GetById(int id) => _rooms[id];
+    public Room this[string id] =>
+        _rooms
+            .FirstOrDefault(r => id.Equals(r.IdRoom)) ?? throw new InvalidOperationException();
 }

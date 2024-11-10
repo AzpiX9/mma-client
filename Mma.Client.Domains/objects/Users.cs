@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace Mma.Client.Domains;
+namespace Mma.Client.Domains.objects;
 
 public class Users
 {
@@ -11,7 +11,7 @@ public class Users
     public Users(string idUser, string fullName="John Doe", string email="j.doe@helmo.be")
     {
         _idUser = idUser;
-        _fullName = fullName ?? "John Doe";
+        _fullName = fullName;
         _email = email;
     }
 

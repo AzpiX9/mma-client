@@ -1,6 +1,7 @@
 ﻿using Mma.Client.Domains;
+using Mma.Client.Domains.objects;
 
-namespace Mma.Client.Infrastructures;
+namespace Mma.Client.Infrastructures.filesManager;
 
 public class UserCsvRepo : IRepo<Users>
 {
@@ -11,5 +12,8 @@ public class UserCsvRepo : IRepo<Users>
 
     public IList<Users> RetrieveAll() => _users;
 
-    public Users GetById(int id) => _users[id];
+    public Users this[string id] //TODO: indexeur via matricule
+    {
+        get => throw new NotImplementedException();
+    }
 }

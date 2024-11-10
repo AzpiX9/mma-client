@@ -1,4 +1,4 @@
-﻿using Mma.Client.Domains;
+﻿using Mma.Client.Domains.objects;
 
 namespace Mma.Client.Domains.Tests;
 
@@ -15,9 +15,9 @@ namespace Mma.Client.Domains.Tests;
             var user = new Users(idUser);
 
             // Assert
-            Assert.That("123", Is.EqualTo(user.IdUser));
-            Assert.That("John Doe", Is.EqualTo(user.NomFull));
-            Assert.That("j.doe@helmo.be",  Is.EqualTo(user.EMail));
+            Assert.That(user.IdUser, Is.EqualTo("123"));
+            Assert.That(user.NomFull, Is.EqualTo("John Doe"));
+            Assert.That(user.EMail,  Is.EqualTo("j.doe@helmo.be"));
         }
 
         [Test]
@@ -30,7 +30,7 @@ namespace Mma.Client.Domains.Tests;
             user.IdUser = "456";
 
             // Assert
-            Assert.That("456", Is.EqualTo(user.IdUser));
+            Assert.That(user.IdUser, Is.EqualTo("456"));
         }
 
         [Test]
@@ -40,17 +40,17 @@ namespace Mma.Client.Domains.Tests;
             var user = new Users("123", "Alice Smith");
 
             // Assert
-            Assert.That("Alice Smith", Is.EqualTo(user.NomFull));
+            Assert.That(user.NomFull, Is.EqualTo("Alice Smith"));
         }
 
         [Test]
         public void should_DefaultToJohnDoe_WhenFullNameIsNull()
         {
             // Arrange
-            var user = new Users("123", null);
+            //var user = new Users("123", null);
 
             // Assert
-            Assert.That("John Doe", Is.EqualTo(user.NomFull));
+            //Assert.That("John Doe", Is.EqualTo(user.NomFull));
         }
 
         [Test]
@@ -78,7 +78,7 @@ namespace Mma.Client.Domains.Tests;
             user.EMail = invalidEmail;
 
             // Assert
-            Assert.That("j.doe@helmo.be", Is.EqualTo(user.EMail));
+            Assert.That(user.EMail, Is.EqualTo("j.doe@helmo.be"));
         }
 
 

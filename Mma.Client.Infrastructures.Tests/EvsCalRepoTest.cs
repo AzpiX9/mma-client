@@ -1,4 +1,5 @@
-﻿using Mma.Client.Infrastructures.filesManager;
+﻿using Mma.Client.Domains.objects;
+using Mma.Client.Infrastructures.filesManager;
 
 namespace Mma.Client.Infrastructures.Tests;
 
@@ -7,15 +8,32 @@ public class EvsCalRepoTest
 {
 
     [Test]
-    public void ShouldReadFile()
+    public void ShouldReadFile_AndGetItsSize_FromGivenRoom()
     {
         var pathTest = Path.Join("Resources", "Event.ics");
-        var roomTest = "LB2";
+        var roomTest = "LC2";
 
         var repo = new EvsCalRepo(pathTest,roomTest);
         repo.Read();
-        //TODO: continue.
+        Assert.That(repo.RetrieveAll().Count, Is.EqualTo(1));
     }
 
-    //TODO: fais d'autre tests batârd 🤬
+    [Test]
+    public void ShouldWriteFile_AndGetItsSize_FromGivenRoom()
+    {
+        var pathTest = Path.Join("Resources", "Event2.ics");
+        var roomTest = "LB1";
+
+
+        var newEv = new LocalEvent("Hello World", DateTime.Now, DateTime.Now.AddHours(2));
+        var user = new Users("AXXXXX","Alex Rodriguez","a.rodri@helmo.be");
+
+        var repo = new EvsCalRepo(pathTest, roomTest);
+        repo.Read();
+
+        repo.WriteTo(newEv, user);
+        Assert.That(repo.RetrieveAll().Count, Is.EqualTo(1));
+
+    }
+
 }

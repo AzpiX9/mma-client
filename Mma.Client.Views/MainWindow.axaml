@@ -9,7 +9,7 @@
         DataContext="{Binding $self}"
         Title="MMA Client">
     <Grid ColumnDefinitions="*,300">
-        <TabControl Grid.Column="0">
+        <TabControl Grid.Column="0" SelectionChanged="SelectingItemsControl_OnSelectionChanged">
             <TabItem Header="Occupation Actuelle" Margin="8">
                     <StackPanel>
                         <WrapPanel>
@@ -22,7 +22,7 @@
                                 <DataTemplate>
                                     <StackPanel Spacing="8" Margin="0,8" Background="Aquamarine">
                                         <TextBlock Text="{Binding Summary}" FontSize="24"></TextBlock>
-                                        <WrapPanel>
+                                        <WrapPanel >
                                             <TextBlock Text="{Binding StartT, StringFormat='de {0} '}"></TextBlock>
                                             <TextBlock Text="{Binding EndT, StringFormat='à {0}'}"></TextBlock>
                                         </WrapPanel>
@@ -41,14 +41,14 @@
                     <WrapPanel>
                         <TimePicker Name="BeginFrom"/><TimePicker Name="EndFrom"/>
                     </WrapPanel>
-                    <NumericUpDown Minimum="1" Name="NumberPeople"></NumericUpDown>
-                    <TextBox Watermark="Votre description" Name="Summary"></TextBox>
+                    <NumericUpDown Minimum="1" Name="NumberPeopleGiven"></NumericUpDown>
+                    <TextBox Watermark="Votre description" Name="SummaryGiven"></TextBox>
                     <Button Content="Réserver" Click="OnCreateNewEvent"></Button>
                 </StackPanel>
             </TabItem>
         </TabControl>    
         <StackPanel Grid.Column="1">
-            <DatePicker Name="DateChosen" Margin="0,8" ></DatePicker>
+            <DatePicker Name="DateChosen" Margin="0,8" SelectedDateChanged="DateChosen_OnSelectedDateChanged" ></DatePicker>
             <ItemsControl ItemsSource="{Binding WorkingDay}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>

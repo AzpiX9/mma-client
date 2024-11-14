@@ -46,11 +46,11 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
+
     public string DateOf
     {
         get => DateOfReservation.Text;
         set => DateOfReservation.Text = value;
-
     }
 
     public IList<LocalEvent> Items
@@ -63,8 +63,10 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             {
                 _events.Add(newEvent);
             }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
         }
     }
+
 
     public IList<LineSlot> WorkingDay
     {
@@ -76,12 +78,63 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             {
                 _workingDays.Add(workingColor);
             }
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
         }
     }
 
+    public DateTimeOffset? DateChosenFrom
+    {
+        get => DateChosen.SelectedDate ?? DateTimeOffset.Now;
+        set => DateChosen.SelectedDate = value;
+    }
+
+    public event EventHandler<EventArgs> DateChosenChanged;
+
+    public event EventHandler<EventArgs> EventCreated;
+
     private void OnCreateNewEvent(object? sender, RoutedEventArgs e)
     {
+        if (DateGiven.SelectedDate == null || BeginFrom.SelectedTime == null || EndFrom.SelectedTime == null)
+        {
+            return;
+        }
 
-        Console.WriteLine($"OnCreateNewEvent called With {MatriculeGiven.Text},{DateGiven}({BeginFrom.SelectedTime}-{EndFrom.SelectedTime})");
+
+
+        EventCreating = new LocalEvent(SummaryGiven.Text ?? "NoNameGiven",
+            DateGiven.SelectedDate.Value.Date.Add(BeginFrom.SelectedTime.Value),
+            DateGiven.SelectedDate.Value.Date.Add(EndFrom.SelectedTime.Value));
+
+
+        EventCreated?.Invoke(sender, e);
+
+    }
+
+    private void DateChosen_OnSelectedDateChanged(object? sender, DatePickerSelectedValueChangedEventArgs e)
+    {
+        DateChosenFrom = DateChosen.SelectedDate;
+        DateChosenChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public LocalEvent EventCreating
+    {
+        get; set;
+    }
+
+    public (string,int) UserMatricule
+    {
+        get => ((string, int))(MatriculeGiven.Text ?? "X000000",NumberPeopleGiven.Value ?? 1);
+        set
+        {
+            MatriculeGiven.Text = value.Item1;
+            NumberPeopleGiven.Value = value.Item2;
+        }
+    }
+
+
+    private void SelectingItemsControl_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
     }
 }

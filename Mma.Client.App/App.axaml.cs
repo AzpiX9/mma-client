@@ -8,6 +8,7 @@ using CommandLine;
 using Mma.Client.Domains;
 using Mma.Client.Domains.eventManager;
 using Mma.Client.Domains.objects;
+using Mma.Client.Domains.services;
 using Mma.Client.Infrastructures.filesManager;
 using Mma.Client.Presentations;
 using Mma.Client.Views;
@@ -17,7 +18,7 @@ namespace Mma.Client.App;
 
 public partial class App : Application
 {
-    private static string _prefix = @"..\..\..\"; //TODO: Peut être adapter en chemin absolu
+    private static string _prefix = @"..\..\..\";
     private Room _room;
 
     private static readonly ILogger Logger = new LoggerConfiguration()
@@ -52,17 +53,15 @@ public partial class App : Application
                         return;
                     }
 
-
-                    //var userRepo = new UserCsvRepo();
+                    var userRepo = new UserCsvRepo(_prefix+options.PathArg+"users.csv");
                     var calRepo = new EvsCalRepo(_prefix+options.PathArg+"Event.ics",options.RoomArg);
-                    calRepo.Read();
-                    var manager = new EventManager(calRepo.RetrieveAll());
+                    var manager = new EventManagerService(calRepo,_room);
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
 
-                    var presenter = new MainPresenter(_mainWindow,manager);
+                    var presenter = new MainPresenter(_mainWindow,manager,userRepo);
                     desktop.MainWindow.Opened += (sender, args) => presenter.Launch(_room.IdRoom);
                 });
 

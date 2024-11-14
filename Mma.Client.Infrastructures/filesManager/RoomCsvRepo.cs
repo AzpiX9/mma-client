@@ -39,6 +39,5 @@ public class RoomCsvRepo : IRepo<Room>
     public IList<Room> RetrieveAll() => _rooms;
 
     public Room this[string id] =>
-        _rooms
-            .FirstOrDefault(r => id.Equals(r.IdRoom)) ?? throw new InvalidOperationException();
+        _rooms.FirstOrDefault(r => id.Equals(r.IdRoom)) ?? throw new InvalidOperationException();
 }

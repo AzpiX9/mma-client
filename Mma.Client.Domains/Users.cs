@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace Mma.Client.Domains.objects;
+namespace Mma.Client.Domains;
 
 public class Users
 {

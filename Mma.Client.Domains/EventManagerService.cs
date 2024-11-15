@@ -1,8 +1,4 @@
-﻿using Mma.Client.Domains.eventManager;
-using Mma.Client.Domains.objects;
-using Mma.Client.Infrastructures.filesManager;
-
-namespace Mma.Client.Domains.services;
+﻿namespace Mma.Client.Domains;
 
 public class EventManagerService : IEventManagerService
 {
@@ -19,13 +15,30 @@ public class EventManagerService : IEventManagerService
 
     public IList<LocalEvent> GetEventFromDay(DateTime date)
     {
-        EventsDay = _events.Where(ev => date.Date >= ev.StartT.Date && date.Date <= ev.EndT.Date).ToList();
+        EventsDay = _events.Where(ev => date <= ev.EndT).ToList();
+
         return EventsDay;
     }
 
-    public string IsOnSlot() =>
-        _events.First().StartT <= DateTime.Now && DateTime.Now <= _events.First().EndT ?
-            $"Créneau de {_events.First().StartT.ToShortTimeString()}" : $"Prochain à {_events.First().StartT.ToShortTimeString()}";
+    public string IsOnSlot()
+    {
+        if (!EventsDay.Any())
+        {
+            return "Libre pour le reste de la journée";
+        }
+
+        if (EventsDay.First().StartT <= DateTime.Now && EventsDay.First().EndT > DateTime.Now)
+        {
+            return $"Créneau de {EventsDay.First().StartT.ToShortTimeString()}";
+        }
+
+        if (EventsDay.Skip(1).Any())
+        {
+            return $"Prochain à {EventsDay.Skip(1).First().StartT.ToShortTimeString()}";
+        }
+
+        return "Libre pour le reste de la journée";
+    }
 
     public IList<LineSlot> MakeDay() =>
         MakeDay(DateTime.Now.Date);
@@ -47,7 +60,8 @@ public class EventManagerService : IEventManagerService
     {
         var dateToFetch = dateGiven.Add(eachTime);
         GetEventFromDay(dateGiven);
-        var eventSelect = EventsDay.FirstOrDefault(ev => ev.StartT <= dateToFetch  && ev.EndT > dateToFetch)
+        var filtered = _events.Where(ev => dateGiven.Date >= ev.StartT.Date && dateGiven.Date <= ev.EndT.Date).ToList();
+        var eventSelect = filtered.FirstOrDefault(ev => ev.StartT <= dateToFetch  && ev.EndT > dateToFetch)
                           ?? new LocalEvent("x", DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 58)) , DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 59)));
         return dateToFetch >= eventSelect.StartT && dateToFetch < eventSelect.EndT ?
             new LineSlot{TimeKey = new TimeOnly(eachTime.Hours,eachTime.Minutes), Status = "#e30b45"}:
@@ -58,17 +72,14 @@ public class EventManagerService : IEventManagerService
     {
         if (nbrPeople > _room.Capacite)
         {
-            Console.WriteLine("Trop de gens dans cette salle");
             return;
         }
 
         _repo.WriteTo(localEvent, users);
-        Console.WriteLine("Evenement écrit avec succès");
     }
 
     public IList<LocalEvent> EventsDay
     {
         get; set;
     }
-
 }

@@ -1,6 +1,4 @@
-﻿using Mma.Client.Domains.objects;
-
-namespace Mma.Client.Domains.Tests;
+﻿namespace Mma.Client.Domains.Tests;
 
 [TestFixture]
     public class UsersTests

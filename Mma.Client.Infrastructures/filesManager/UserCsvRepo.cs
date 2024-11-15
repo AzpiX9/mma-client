@@ -1,5 +1,4 @@
 ﻿using Mma.Client.Domains;
-using Mma.Client.Domains.objects;
 
 namespace Mma.Client.Infrastructures.filesManager;
 
@@ -40,5 +39,4 @@ public class UserCsvRepo : IRepo<Users>
 
     public Users this[string id]
         => _users.FirstOrDefault(u => id.Equals(u.IdUser));
-
 }

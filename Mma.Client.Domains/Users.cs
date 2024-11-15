@@ -1,42 +1,49 @@
-﻿using System.Text.RegularExpressions;
+﻿namespace Mma.Client.Domains;
 
-namespace Mma.Client.Domains;
+using System.Text.RegularExpressions;
 
-public class Users
+public record Users : IUsers
 {
-    private string _idUser;
-    private string _fullName;
     private string _email;
 
-    public Users(string idUser, string fullName="John Doe", string email="j.doe@helmo.be")
-    {
-        _idUser = idUser;
-        _fullName = fullName;
-        _email = email;
-    }
-
-    public string IdUser
-    {
-        get => _idUser;
-        set => _idUser = value;
-    }
-
-    public string NomFull
-    {
-        get => _fullName;
-        set => _fullName = value;
-    }
+    public string IdUser { get; init; }
+    public string NomFull { get; init; } = "John Doe";
 
     public string EMail
     {
         get => _email;
-        set
+        init
         {
-            var regex = new Regex(@"^((\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*))$");
-            if (regex.IsMatch(value))
+            if (!IsValidEmail(value))
             {
-                _email = value;
+                throw new UserException($"The email '{value}' is invalid.");
             }
+
+            _email = value;
         }
+    }
+
+    public Users(string idUser, string fullName = "John Doe", string email = "j.doe@helmo.be")
+    {
+        if (!IsValidName(fullName))
+        {
+            throw new UserException($"The name '{fullName}' is invalid.");
+        }
+
+        IdUser = idUser;
+        NomFull = fullName;
+        EMail = email;
+    }
+
+    public bool IsValidEmail(string email)
+    {
+        var regex = new Regex(@"^[^\s@]+@[^\s@]+\.[^\s@]+$");
+        return regex.IsMatch(email);
+    }
+
+    public bool IsValidName(string name)
+    {
+        var regex = new Regex(@"^[a-zA-Z\s-_]+$");
+        return !string.IsNullOrWhiteSpace(name) && regex.IsMatch(name);
     }
 }

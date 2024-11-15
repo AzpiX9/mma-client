@@ -1,4 +1,4 @@
-﻿using Mma.Client.Domains.objects;
+﻿using Mma.Client.Domains;
 
 namespace Mma.Client.Presentations;
 

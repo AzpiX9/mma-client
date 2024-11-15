@@ -3,11 +3,9 @@ using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
 using Mma.Client.Domains;
-using Mma.Client.Domains.objects;
 
 namespace Mma.Client.Infrastructures.filesManager;
 
-//TODO: Doit pouvoir écrire dans le fichier .ics
 public class EvsCalRepo : ICalendarRepo
 {
     private readonly string _pathFile;
@@ -41,7 +39,7 @@ public class EvsCalRepo : ICalendarRepo
      * <summary>Parse an event from ics file to a readable item.</summary>
      * <returns>Parsed event as DTO.</returns>
      */
-    private EventDTO Parse(CalendarEvent eventGiven) =>
+    private EventDto Parse(CalendarEvent eventGiven) =>
         new(eventGiven.Summary, eventGiven.DtStart.AsUtc, eventGiven.DtEnd.AsUtc);
 
     public IList<LocalEvent> RetrieveAll() => _events;

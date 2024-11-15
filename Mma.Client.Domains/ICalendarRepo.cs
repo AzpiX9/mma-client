@@ -1,9 +1,5 @@
-﻿using Mma.Client.Domains;
-using Mma.Client.Domains.objects;
-
-namespace Mma.Client.Infrastructures.filesManager;
+﻿namespace Mma.Client.Domains;
 
 public interface ICalendarRepo : IRepo<LocalEvent>, IWriteRepo<LocalEvent, Users>
 {
-
 }

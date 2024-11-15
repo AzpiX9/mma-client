@@ -1,4 +1,4 @@
-﻿using Mma.Client.Domains.objects;
+﻿using Mma.Client.Domains;
 using Mma.Client.Infrastructures.filesManager;
 
 namespace Mma.Client.Infrastructures.Tests;
@@ -13,7 +13,7 @@ public class EvsCalRepoTest
         var pathTest = Path.Join("Resources", "Event.ics");
         var roomTest = "LC2";
 
-        var repo = new EvsCalRepo(pathTest,roomTest);
+        ICalendarRepo repo = new EvsCalRepo(pathTest,roomTest);
         repo.Read();
         Assert.That(repo.RetrieveAll().Count, Is.EqualTo(1));
     }
@@ -28,7 +28,7 @@ public class EvsCalRepoTest
         var newEv = new LocalEvent("Hello World", DateTime.Now, DateTime.Now.AddHours(2));
         var user = new Users("AXXXXX","Alex Rodriguez","a.rodri@helmo.be");
 
-        var repo = new EvsCalRepo(pathTest, roomTest);
+        ICalendarRepo repo = new EvsCalRepo(pathTest, roomTest);
         repo.Read();
 
         repo.WriteTo(newEv, user);

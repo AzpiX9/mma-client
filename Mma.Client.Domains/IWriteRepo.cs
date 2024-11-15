@@ -1,6 +1,6 @@
 ﻿namespace Mma.Client.Domains;
 
-public interface IWriteRepo<T, U>
+public interface IWriteRepo<in T, in TU>
 {
-    void WriteTo(T obj, U usr);
+    void WriteTo(T obj, TU usr);
 }

@@ -1,12 +1,12 @@
 namespace Mma.Client.Infrastructures;
 
-public class EventDTO
+public class EventDto
 {
     private string _summary;
     private DateTime _startTime;
     private DateTime _endTime;
 
-    public EventDTO(string summary, DateTime startTime, DateTime endTime)
+    public EventDto(string summary, DateTime startTime, DateTime endTime)
     {
         _summary = summary;
         _startTime = startTime;

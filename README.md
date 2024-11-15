@@ -14,19 +14,21 @@ L'application est à déployer sur des écrans tactiles installés devant les ac
 
 Vous devez avoir le SDK .NET 8 installé sur votre machine. Pour récupérer le projet, il est préférable d'avoir un client `git` installé. Enfin, nous vous recommandons d'utiliser un EDI comme Rider ou Visual Studio 2022.
 
-**TODO:** indiquer les fichiers (nom + extension) de données requis par votre application
+
+- users.csv
+- rooms.csv
+- Events.ics
 
 > **NOTE**
-> 
-> **TODO :** indiquer le chemin vers des fichiers d'exemple.
+> Les fichiers exemples sont dans le répertoire *calendar*
+> .../Mma.Client.App/calendars/
 
 ### Construction
 
-**TODO:** adaptez cet extrait pour que l'URL pointe sur votre projet.
 
 ```bash
 # Clonez le dépôt
-> git clone https://git.helmo.be/lessons/info/ue36/activiteintegrative/mma.client.git
+> git clone https://git.helmo.be/lessons/info/q210138/mma-client.git
 
 > cd [le chemin vers le dépôt local] # Accédez au répertoire du projet
 > dotnet restore # Installez les dépendances 
@@ -36,4 +38,6 @@ Vous devez avoir le SDK .NET 8 installé sur votre machine. Pour récupérer le 
 
 ## Utilisation
 
-**TODO:** proposez un exemple de commande à exécuter pour lancer votre application depuis le terminal. Donnez assez de contexte, notamment vis-à-vis des arguments à transmettre
+```bash
+> dotnet run -p "/calendar/" -r "LC1"
+```

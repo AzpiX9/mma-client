@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Mma.Client.Domains.objects;
+using Mma.Client.Domains;
 using Mma.Client.Presentations;
 
 namespace Mma.Client.Views;
@@ -50,7 +50,11 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public string DateOf
     {
         get => DateOfReservation.Text;
-        set => DateOfReservation.Text = value;
+        set
+        {
+            Console.WriteLine($"changed {value}");
+            DateOfReservation.Text = value;
+        }
     }
 
     public IList<LocalEvent> Items

@@ -20,11 +20,13 @@
                         <ItemsControl x:Name="TodayEvents" ItemsSource="{Binding Items}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Spacing="8" Margin="0,8" Background="Aquamarine">
+                                    <StackPanel Spacing="8" Margin="0,8">
                                         <TextBlock Text="{Binding Summary}" FontSize="24"></TextBlock>
-                                        <WrapPanel >
-                                            <TextBlock Text="{Binding StartT, StringFormat='de {0} '}"></TextBlock>
-                                            <TextBlock Text="{Binding EndT, StringFormat='à {0}'}"></TextBlock>
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding StartT.TimeOfDay.Hours, StringFormat='de {0}h'}"/>
+                                            <TextBlock Text="{Binding StartT.TimeOfDay.Minutes}"/>
+                                            <TextBlock Text="{Binding EndT.TimeOfDay.Hours, StringFormat=' à {0}h'}"/>
+                                            <TextBlock Text="{Binding EndT.TimeOfDay.Minutes}"></TextBlock>
                                         </WrapPanel>
                                     </StackPanel>
                                 </DataTemplate>

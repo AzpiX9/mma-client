@@ -6,9 +6,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CommandLine;
 using Mma.Client.Domains;
-using Mma.Client.Domains.eventManager;
-using Mma.Client.Domains.objects;
-using Mma.Client.Domains.services;
 using Mma.Client.Infrastructures.filesManager;
 using Mma.Client.Presentations;
 using Mma.Client.Views;
@@ -18,7 +15,6 @@ namespace Mma.Client.App;
 
 public partial class App : Application
 {
-    private static string _prefix = @"..\..\..\";
     private Room _room;
 
     private static readonly ILogger Logger = new LoggerConfiguration()
@@ -53,8 +49,8 @@ public partial class App : Application
                         return;
                     }
 
-                    var userRepo = new UserCsvRepo(_prefix+options.PathArg+"users.csv");
-                    var calRepo = new EvsCalRepo(_prefix+options.PathArg+"Event.ics",options.RoomArg);
+                    var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
+                    ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
                     var manager = new EventManagerService(calRepo,_room);
 
                     Logger.Information("Launching app");
@@ -72,7 +68,7 @@ public partial class App : Application
 
     private bool Check(string? path, string? roomId)
     {
-        IRepo<Room> roomRepo = new RoomCsvRepo(_prefix + path + "rooms.csv");
+        IRepo<Room> roomRepo = new RoomCsvRepo( path + "rooms.csv");
         try
         {
             _room = roomRepo[roomId];
@@ -82,6 +78,6 @@ public partial class App : Application
             Logger.Error("Room does not exist");
         }
 
-        return Path.Exists(_prefix + path) && roomRepo.RetrieveAll().Contains(_room);
+        return Path.Exists(path) && roomRepo.RetrieveAll().Contains(_room);
     }
 }

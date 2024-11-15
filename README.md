@@ -39,5 +39,5 @@ Vous devez avoir le SDK .NET 8 installé sur votre machine. Pour récupérer le 
 ## Utilisation
 
 ```bash
-> dotnet run --path "C:/calendar/" --room "LC1"
+> dotnet run --path "C:/calendars/" --room "LC1"
 ```

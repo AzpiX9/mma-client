@@ -20,8 +20,8 @@ Vous devez avoir le SDK .NET 8 installé sur votre machine. Pour récupérer le 
 - Events.ics
 
 > **NOTE**
-> Les fichiers exemples sont dans le répertoire *calendar*
-> .../Mma.Client.App/calendars/
+> Les fichiers exemples sont dans le répertoire *calendar* situé après la racine du lecteur
+> ...C:\calendars\
 
 ### Construction
 
@@ -39,5 +39,5 @@ Vous devez avoir le SDK .NET 8 installé sur votre machine. Pour récupérer le 
 ## Utilisation
 
 ```bash
-> dotnet run -p "/calendar/" -r "LC1"
+> dotnet run --path "C:/calendar/" --room "LC1"
 ```

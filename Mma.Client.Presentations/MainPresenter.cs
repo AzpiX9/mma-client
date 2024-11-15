@@ -1,6 +1,4 @@
 ﻿using Mma.Client.Domains;
-using Mma.Client.Domains.eventManager;
-using Mma.Client.Domains.objects;
 
 namespace Mma.Client.Presentations;
 
@@ -21,10 +19,9 @@ public class MainPresenter
     {
         //Initalisation des données
         _view.RoomName = name;
-
         _view.Items = _managerService.GetEventFromDay(DateTime.Now);
 
-        var message = _view.Items.Count > 0 ? _managerService.IsOnSlot() : "Disponible pour le reste de journée";
+        var message = _managerService.IsOnSlot();
         _view.DateOf = $"{DateTime.Now.ToLongDateString()}, {message}";
         Console.WriteLine(_view.DateChosenFrom.Value.DateTime);
         CheckOccupation();
@@ -36,12 +33,7 @@ public class MainPresenter
 
     private void CheckOccupation()
     {
-        _view.OccupationColor = _view.Items.Count switch
-        {
-            0 => "#00a000",
-            > 0 => "#ffa500",
-            _ => "#f0f0f0",
-        };
+        _view.OccupationColor = _managerService.IsOnSlot().Equals("Libre pour le reste de la journée")? "#00FF00" : "#FF0000";
 
         _view.WorkingDay = _managerService.MakeDay();
     }

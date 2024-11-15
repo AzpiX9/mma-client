@@ -1,6 +1,4 @@
-﻿using Mma.Client.Domains.objects;
-
-namespace Mma.Client.Domains.eventManager;
+﻿namespace Mma.Client.Domains;
 
 public interface IEventManagerService
 {

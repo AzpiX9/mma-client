@@ -8,8 +8,11 @@
         x:DataType="presenter:IMainView"
         DataContext="{Binding $self}"
         Title="MMA Client">
-    <Grid ColumnDefinitions="*,300">
-        <TabControl Grid.Column="0" SelectionChanged="SelectingItemsControl_OnSelectionChanged">
+    <Grid ColumnDefinitions="*,300" RowDefinitions="20,*">
+        <StackPanel Background="LightGray" Grid.ColumnSpan="2">
+            <TextBlock Name="ErrorDisplay" FontStyle="Italic" FontWeight="Bold" Foreground="Red" Text="{Binding ErrorMessage}"></TextBlock>
+        </StackPanel>
+        <TabControl Grid.Row="1" Grid.Column="0" SelectionChanged="SelectingItemsControl_OnSelectionChanged">
             <TabItem Header="Occupation Actuelle" Margin="8">
                     <StackPanel>
                         <WrapPanel>
@@ -49,7 +52,7 @@
                 </StackPanel>
             </TabItem>
         </TabControl>    
-        <StackPanel Grid.Column="1">
+        <StackPanel Grid.Row="1" Grid.Column="1">
             <DatePicker Name="DateChosen" Margin="0,8" SelectedDateChanged="DateChosen_OnSelectedDateChanged" ></DatePicker>
             <ItemsControl ItemsSource="{Binding WorkingDay}">
                 <ItemsControl.ItemTemplate>

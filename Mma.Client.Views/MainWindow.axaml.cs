@@ -50,11 +50,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public string DateOf
     {
         get => DateOfReservation.Text;
-        set
-        {
-            Console.WriteLine($"changed {value}");
-            DateOfReservation.Text = value;
-        }
+        set => DateOfReservation.Text = value;
     }
 
     public IList<LocalEvent> Items
@@ -103,8 +99,6 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             return;
         }
 
-
-
         EventCreating = new LocalEvent(SummaryGiven.Text ?? "NoNameGiven",
             DateGiven.SelectedDate.Value.Date.Add(BeginFrom.SelectedTime.Value),
             DateGiven.SelectedDate.Value.Date.Add(EndFrom.SelectedTime.Value));
@@ -124,6 +118,13 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     {
         get; set;
     }
+
+    public string ErrorMessage
+    {
+        get => ErrorDisplay.Text;
+        set => ErrorDisplay.Text = value;
+    }
+
 
     public (string,int) UserMatricule
     {

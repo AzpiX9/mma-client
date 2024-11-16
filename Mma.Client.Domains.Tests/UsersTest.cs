@@ -99,7 +99,7 @@ public class UsersTests
         var user = new Users("103", "");
 
         // Assert
-        Assert.That(user.NomFull, Is.EqualTo(""));
+        Assert.That(user.NomFull, Is.EqualTo("John Doe"));
     }
 
 

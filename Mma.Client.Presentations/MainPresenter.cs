@@ -33,26 +33,39 @@ public class MainPresenter
 
     private void CheckOccupation()
     {
-        _view.OccupationColor = _managerService.IsOnSlot().Equals("Libre pour le reste de la journée")? "#00FF00" : "#FF0000";
+        _view.OccupationColor = _managerService.IsOnSlot().Equals("Libre pour le reste de la journée")? "#08fca7":"#e30b45";
 
         _view.WorkingDay = _managerService.MakeDay();
     }
 
     public void OnChangeDate()
-        => _view.WorkingDay = _managerService.MakeDay(_view.DateChosenFrom!.Value.DateTime);
+    {
+        var result = _managerService.MakeDay(_view.DateChosenFrom!.Value.DateTime);
+        _view.WorkingDay = result;
+
+        if (result.Count==0)
+        {
+            _view.ErrorMessage = "Le weekend n'est pas disponible dans l'application";
+        }
+    }
 
     public void OnEventCreated()
     {
-        Console.WriteLine("Event created called");
-        var matricule = _view.UserMatricule.Item1;
-        var user = _usersRepo[matricule];
-        var sizeGiven = _view.UserMatricule.Item2;
-        if (user == null)
+        try
         {
-            return;
+            var matricule = _view.UserMatricule.Item1;
+            var user = _usersRepo[matricule];
+            var sizeGiven = _view.UserMatricule.Item2;
+            _managerService.AddEvent(_view.EventCreating, user, sizeGiven);
+            _view.WorkingDay = _managerService.MakeDay();
         }
-
-        _managerService.AddEvent(_view.EventCreating,user,sizeGiven);
-        _view.WorkingDay = _managerService.MakeDay();
+        catch (RoomSizeException e)
+        {
+            _view.ErrorMessage = e.Message;
+        }
+        catch (UserException e)
+        {
+            _view.ErrorMessage = e.Message;
+        }
     }
 }

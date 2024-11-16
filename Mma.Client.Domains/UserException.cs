@@ -6,7 +6,7 @@ public class UserException : Exception
     {
     }
 
-    public UserException(string message) : base($"{nameof(UserException)} : {message}")
+    public UserException(string message) : base(message)
     {
     }
 }

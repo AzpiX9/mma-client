@@ -16,7 +16,7 @@ public class RoomCsvRepo : IRepo<Room>
     public void Read()
     {
         _rooms.Clear();
-        using (StreamReader fs = new StreamReader(_filePath))
+        using (var fs = new StreamReader(_filePath))
         {
             string? line;
             try

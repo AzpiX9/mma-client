@@ -11,12 +11,13 @@ public class EventManagerService : IEventManagerService
         _events = repo.RetrieveAll();
         _repo = repo;
         _room = roomTargeted;
-        EventsDay = _events.Where(ev => DateTime.Now <= ev.EndT).ToList();
+        EventsDay = _events.Where(ev => DateTime.Now == ev.StartT && DateTime.Now <= ev.EndT)
+            .OrderBy(ev => ev.StartT).ToList();
     }
 
     public IList<LocalEvent> GetEventFromDay(DateTime date)
     {
-        EventsDay = _events.Where(ev => date <= ev.EndT).ToList();
+        EventsDay = _events.Where(ev => date <= ev.EndT).OrderBy(ev => ev.StartT).ToList();
 
         return EventsDay;
     }
@@ -86,7 +87,14 @@ public class EventManagerService : IEventManagerService
             throw new UserException("Cet utilisateur n'existe pas");
         }
 
-        _repo.WriteTo(localEvent, users);
+        try
+        {
+            _repo.WriteTo(localEvent, users);
+        }
+        catch (LocalEventException e)
+        {
+            throw new UserException(e.Message);
+        }
     }
 
     public IList<LocalEvent> EventsDay

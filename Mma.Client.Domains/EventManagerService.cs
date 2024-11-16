@@ -11,6 +11,7 @@ public class EventManagerService : IEventManagerService
         _events = repo.RetrieveAll();
         _repo = repo;
         _room = roomTargeted;
+        EventsDay = _events.Where(ev => DateTime.Now <= ev.EndT).ToList();
     }
 
     public IList<LocalEvent> GetEventFromDay(DateTime date)
@@ -45,6 +46,11 @@ public class EventManagerService : IEventManagerService
 
     public IList<LineSlot> MakeDay(DateTime date)
     {
+        if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
+        {
+            return new List<LineSlot>();
+        }
+
         var eachTime = new TimeSpan(8,30,0);
         IList<LineSlot> days = new List<LineSlot>();
         for (int i = 0; i < 18; i++)
@@ -72,7 +78,12 @@ public class EventManagerService : IEventManagerService
     {
         if (nbrPeople > _room.Capacite)
         {
-            return;
+            throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
+        }
+
+        if (users == null)
+        {
+            throw new UserException("Cet utilisateur n'existe pas");
         }
 
         _repo.WriteTo(localEvent, users);

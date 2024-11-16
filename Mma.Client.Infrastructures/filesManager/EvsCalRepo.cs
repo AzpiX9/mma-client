@@ -44,16 +44,33 @@ public class EvsCalRepo : ICalendarRepo
 
     public IList<LocalEvent> RetrieveAll() => _events;
 
-    public LocalEvent this[string id] => throw new NotImplementedException(); //Accéder à un evenement
+    public LocalEvent this[string id]
+    {
+        get
+        {
+            var parts = id.Split('_');
+            if (parts.Length != 2 || !DateTime.TryParse(parts[0], out var start) || !DateTime.TryParse(parts[1], out var end))
+            {
+                throw new ArgumentException($"L'ID '{id}' n'est pas au format valide (Start_End).");
+            }
 
-    public void WriteTo(LocalEvent obj, Users organizer)
+            var localEvent = _events.FirstOrDefault(e => e.StartT == start && e.EndT == end);
+            if (localEvent == null)
+            {
+                throw new KeyNotFoundException($"Aucun événement trouvé avec l'ID '{id}'.");
+            }
+
+            return localEvent;
+        }
+    }
+
+    public void WriteTo(LocalEvent obj, IUsers organizer)
     {
         if (IsWeekend(obj))
         {
             return;
         }
 
-        _events.Add(obj);
         var calendarContent = File.ReadAllText(_pathFile);
         var cal = Calendar.Load(calendarContent);
 
@@ -67,12 +84,21 @@ public class EvsCalRepo : ICalendarRepo
             Organizer = new Organizer($"{organizer.NomFull}_{organizer.IdUser}_{organizer.EMail}"),
         };
 
+        if (cal.Events.Any(e => EventsOverlap(newEvent, e)))
+        {
+            throw new LocalEventException($"Crénau {obj.StartT} déja occupé");
+        }
+
         cal.Events.Add(newEvent);
+        _events.Add(obj);
+
         var serializer = new CalendarSerializer();
         File.WriteAllText(_pathFile, serializer.SerializeToString(cal));
-
         Console.WriteLine("Success");
     }
+
+    private bool EventsOverlap(CalendarEvent newEvent, CalendarEvent existingEvent)
+        => newEvent.Start.AsUtc < existingEvent.End.AsUtc && newEvent.End.AsUtc > existingEvent.Start.AsUtc;
 
     private static bool IsWeekend(LocalEvent obj) =>
         (obj.StartT.DayOfWeek == DayOfWeek.Saturday || obj.StartT.DayOfWeek == DayOfWeek.Sunday) ||

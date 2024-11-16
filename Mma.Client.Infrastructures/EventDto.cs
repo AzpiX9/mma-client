@@ -1,6 +1,6 @@
 namespace Mma.Client.Infrastructures;
 
-public class EventDto
+public record EventDto
 {
     private string _summary;
     private DateTime _startTime;

@@ -33,7 +33,6 @@ public class MainPresenter
     private void CheckOccupation(string message)
     {
         _view.OccupationColor = message.StartsWith("Créneau")? "#e30b45" : "#08fca7";
-
         _view.WorkingDay = _managerService.MakeDay();
     }
 

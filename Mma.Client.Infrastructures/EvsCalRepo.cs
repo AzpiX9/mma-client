@@ -95,7 +95,7 @@ public class EvsCalRepo : ICalendarRepo
 
         if (cal.Events.Any(e => EventsOverlap(newEvent, e)))
         {
-            throw new LocalEventException($"Crénau {obj.StartT} déja occupé");
+            throw new LocalEventException($"Créneau {obj.StartT} déja occupé");
         }
 
         cal.Events.Add(newEvent);

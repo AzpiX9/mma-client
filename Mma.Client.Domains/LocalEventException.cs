@@ -2,10 +2,6 @@
 
 public class LocalEventException : Exception
 {
-    public LocalEventException()
-    {
-    }
-
     public LocalEventException(string message) : base(message)
     {
     }

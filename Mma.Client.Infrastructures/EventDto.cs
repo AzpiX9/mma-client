@@ -16,18 +16,15 @@ public record EventDto
     public string Summary
     {
         get => _summary;
-        set => _summary = value;
     }
 
     public DateTime Start
     {
         get => _startTime;
-        set => _startTime = value;
     }
 
     public DateTime End
     {
         get => _endTime;
-        set => _endTime = value;
     }
 }

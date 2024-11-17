@@ -96,7 +96,7 @@ public class UsersTests
     public void Should_CreateUser_WithEmptyFullName()
     {
         // Act
-        var user = new Users("103", "");
+        var user = new Users("103");
 
         // Assert
         Assert.That(user.NomFull, Is.EqualTo("John Doe"));

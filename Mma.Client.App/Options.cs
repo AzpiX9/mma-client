@@ -4,7 +4,8 @@ namespace Mma.Client.App;
 
 public class Options
 {
-    //TODO: déclarer des arguments reçus au lancement
-    [Option('a', "arg", Required = true, HelpText = "Un argument quelconque.")]
-    public string Arg { get; set; } = string.Empty;
+    [Option('p', "path", Required = true, HelpText = "Chemin de calendrier.")]
+    public string PathArg { get; set; } = string.Empty;
+    [Option('r', "room", Required = false, HelpText = "Identifiant de la salle.")]
+    public string RoomArg { get; set; } = string.Empty;
 }

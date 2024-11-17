@@ -2,8 +2,66 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:presenter="clr-namespace:Mma.Client.Presentations;assembly=Mma.Client.Presentations"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Mma.Client.Views.MainWindow"
-        Title="Stub UE36-AI">
-    Bienvenue dans ce stub pour l'AI
+        x:DataType="presenter:IMainView"
+        DataContext="{Binding $self}"
+        Title="MMA Client">
+    <Grid ColumnDefinitions="*,300" RowDefinitions="20,*">
+        <StackPanel Grid.ColumnSpan="2">
+            <TextBlock Name="ErrorDisplay" FontStyle="Italic" FontWeight="Bold" Foreground="Red" Text="{Binding ErrorMessage}"></TextBlock>
+        </StackPanel>
+        <TabControl Grid.Row="1" Grid.Column="0" SelectionChanged="SelectingItemsControl_OnSelectionChanged">
+            <TabItem Header="Occupation Actuelle" Margin="8">
+                    <StackPanel>
+                        <WrapPanel>
+                            <Panel Background="{Binding OccupationColor}" Width="8" Height="30"/>
+                            <TextBlock Name="RoomLabel" Padding="8" Text="{Binding RoomName}" FontSize="32"/>
+                        </WrapPanel>
+                        <TextBlock Name="DateOfReservation" Text="{Binding DateOf}"/>
+                        <ItemsControl x:Name="TodayEvents" ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Spacing="8" Margin="0,8">
+                                        <TextBlock Text="{Binding Summary}" FontSize="24"></TextBlock>
+                                        <WrapPanel>
+                                            <TextBlock Text="{Binding StartT.TimeOfDay.Hours, StringFormat='de {0}h'}"/>
+                                            <TextBlock Text="{Binding StartT.TimeOfDay.Minutes}"/>
+                                            <TextBlock Text="{Binding EndT.TimeOfDay.Hours, StringFormat=' à {0}h'}"/>
+                                            <TextBlock Text="{Binding EndT.TimeOfDay.Minutes}"></TextBlock>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+            </TabItem>
+            <TabItem Header="Demande de réservation">
+                <StackPanel Margin="16" Spacing="16" MaxWidth="600">
+                    <TextBlock FontSize="32" Name="TitleReservation" Text="{Binding RoomName}"/>
+                    
+                    <Label Content="Votre matricule"/><TextBox Name="MatriculeGiven"/>
+                    <Label Content="Date"/><DatePicker Name="DateGiven"/>
+                    <WrapPanel>
+                        <TimePicker Name="BeginFrom"/><TimePicker Name="EndFrom"/>
+                    </WrapPanel>
+                    <NumericUpDown Minimum="1" Name="NumberPeopleGiven"></NumericUpDown>
+                    <TextBox Watermark="Votre description" Name="SummaryGiven"></TextBox>
+                    <Button Content="Réserver" Click="OnCreateNewEvent"></Button>
+                </StackPanel>
+            </TabItem>
+        </TabControl>    
+        <StackPanel Grid.Row="1" Grid.Column="1">
+            <DatePicker Name="DateChosen" Margin="0,8" SelectedDateChanged="DateChosen_OnSelectedDateChanged" ></DatePicker>
+            <ItemsControl ItemsSource="{Binding WorkingDay}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                            <TextBlock FontSize="16" Margin="0,2" Background="{Binding Status}" FontWeight="Bold" Padding="6" Text="{Binding TimeKey}"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Grid>
+    
 </Window>

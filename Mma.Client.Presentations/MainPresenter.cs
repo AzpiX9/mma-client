@@ -15,14 +15,14 @@ public class MainPresenter
         _usersRepo = userRepo;
     }
 
-    public void Launch(string name)
+    public void Launch(string name, DateTime dateLaunch)
     {
         //Initalisation des données
         _view.RoomName = name;
         _view.Items = _managerService.GetEventFromDay(DateTime.Now);
 
         var message = _managerService.IsOnSlot();
-        _view.DateOf = $"{DateTime.Now.ToLongDateString()}, {message}";
+        _view.DateOf = $"{dateLaunch.ToLongDateString()}, {message}";
         CheckOccupation(message);
 
         //Abonnement aux évenements

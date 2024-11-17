@@ -33,12 +33,8 @@ public class EventManagerService : IEventManagerService
             return $"Créneau de {eventsSlots.First().StartT.ToShortTimeString()}";
         }
 
-        if (!eventsSlots.Skip(1).Any())
-        {
-            return $"Prochain à {eventsSlots.First().StartT.ToShortTimeString()}";
-        }
-
-        return $"Prochain à {eventsSlots.Skip(1).First().EndT.ToShortTimeString()}";
+        return !eventsSlots.Skip(1).Any() ? $"Prochain à {eventsSlots.First().StartT.ToShortTimeString()}"
+            : $"Prochain à {eventsSlots.Skip(1).First().StartT.ToShortTimeString()}";
     }
 
     public IList<LineSlot> MakeDay() =>

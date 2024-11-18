@@ -6,7 +6,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using CommandLine;
 using Mma.Client.Domains;
-using Mma.Client.Infrastructures.filesManager;
+using Mma.Client.Infrastructures;
 using Mma.Client.Presentations;
 using Mma.Client.Views;
 using Serilog;
@@ -45,22 +45,21 @@ public partial class App : Application
                     if(!Check(options.PathArg, options.RoomArg)){
                         desktop.MainWindow = new Window();
                         desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
-                        Logger.Warning("Invalid given args");
+                        Logger.Error("Les arguments reçus sont invalides");
                         return;
                     }
 
                     var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
                     ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
-                    var manager = new EventManagerService(calRepo,_room);
+                    IEventManagerService manager = new EventManagerService(calRepo,_room);
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
 
                     var presenter = new MainPresenter(_mainWindow,manager,userRepo);
-                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(_room.IdRoom);
+                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch($"{_room.IdRoom} - {_room.Nom}");
                 });
-
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -75,7 +74,7 @@ public partial class App : Application
         }
         catch (Exception e) //TODO: Utiliser une exception personnalisée
         {
-            Logger.Error("Room does not exist");
+            Logger.Warning(e.Message);
         }
 
         return Path.Exists(path) && roomRepo.RetrieveAll().Contains(_room);

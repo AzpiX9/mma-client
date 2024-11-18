@@ -1,4 +1,5 @@
-﻿using Ical.Net;
+﻿using System.Text;
+using Ical.Net;
 using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
@@ -16,6 +17,14 @@ public class EvsCalRepo : ICalendarRepo
     {
         _pathFile = pathFile;
         _roomId = roomId;
+        if (!File.Exists(_pathFile))
+        {
+            using var aFile = File.Create(_pathFile);
+            Calendar calendar = new Calendar();
+            Console.WriteLine("creating calendar...");
+            var serializer = new CalendarSerializer();
+            serializer.Serialize(calendar, aFile, Encoding.UTF8);
+        }
         Read();
     }
 

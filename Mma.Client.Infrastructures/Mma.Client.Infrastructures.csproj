@@ -28,4 +28,7 @@
       <Link>CodeMetricsConfig.txt</Link>
     </AdditionalFiles>
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="filesManager\" />
+  </ItemGroup>
 </Project>

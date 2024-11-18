@@ -121,7 +121,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     public string ErrorMessage
     {
-        get => ErrorDisplay.Text;
+        get => ErrorDisplay.Text ?? "Generic Error message";
         set => ErrorDisplay.Text = value;
     }
 

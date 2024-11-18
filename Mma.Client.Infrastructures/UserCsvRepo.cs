@@ -1,6 +1,6 @@
 ﻿using Mma.Client.Domains;
 
-namespace Mma.Client.Infrastructures.filesManager;
+namespace Mma.Client.Infrastructures;
 
 public class UserCsvRepo : IRepo<Users>
 {

@@ -11,35 +11,32 @@ public class EventManagerService : IEventManagerService
         _events = repo.RetrieveAll();
         _repo = repo;
         _room = roomTargeted;
-        EventsDay = _events.Where(ev => DateTime.Now == ev.StartT && DateTime.Now <= ev.EndT)
+        EventsDay = _events.Where(ev => DateTime.Now < ev.EndT)
             .OrderBy(ev => ev.StartT).ToList();
     }
 
-    public IList<LocalEvent> GetEventFromDay(DateTime date)
-    {
-        EventsDay = _events.Where(ev => date <= ev.EndT).OrderBy(ev => ev.StartT).ToList();
-
-        return EventsDay;
-    }
+    public IList<LocalEvent> GetEventFromDay(DateTime date) => EventsDay
+        .Where(ev => ev.StartT.Date == date.Date).ToList();
 
     public string IsOnSlot()
     {
-        if (!EventsDay.Any())
+        var eventsSlots = GetEventFromDay(DateTime.Now);
+        if (!eventsSlots.Any())
         {
             return "Libre pour le reste de la journée";
         }
 
-        if (EventsDay.First().StartT <= DateTime.Now && EventsDay.First().EndT > DateTime.Now)
+        if (eventsSlots.First().StartT <= DateTime.Now && eventsSlots.First().EndT > DateTime.Now)
         {
-            return $"Créneau de {EventsDay.First().StartT.ToShortTimeString()}";
+            return $"Créneau de {eventsSlots.First().StartT.ToShortTimeString()}";
         }
 
-        if (EventsDay.Skip(1).Any())
+        if (!eventsSlots.Skip(1).Any())
         {
-            return $"Prochain à {EventsDay.Skip(1).First().StartT.ToShortTimeString()}";
+            return $"Prochain à {eventsSlots.First().StartT.ToShortTimeString()}";
         }
 
-        return "Libre pour le reste de la journée";
+        return $"Prochain à {eventsSlots.Skip(1).First().StartT.ToShortTimeString()}";
     }
 
     public IList<LineSlot> MakeDay() =>
@@ -47,7 +44,7 @@ public class EventManagerService : IEventManagerService
 
     public IList<LineSlot> MakeDay(DateTime date)
     {
-        if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
+        if (date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
         {
             return new List<LineSlot>();
         }
@@ -66,7 +63,7 @@ public class EventManagerService : IEventManagerService
     private LineSlot SetColor(TimeSpan eachTime, DateTime dateGiven)
     {
         var dateToFetch = dateGiven.Add(eachTime);
-        GetEventFromDay(dateGiven);
+        GetEventFromDay(dateToFetch);
         var filtered = _events.Where(ev => dateGiven.Date >= ev.StartT.Date && dateGiven.Date <= ev.EndT.Date).ToList();
         var eventSelect = filtered.FirstOrDefault(ev => ev.StartT <= dateToFetch  && ev.EndT > dateToFetch)
                           ?? new LocalEvent("x", DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 58)) , DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 59)));

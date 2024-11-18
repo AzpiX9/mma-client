@@ -32,7 +32,7 @@ public class MainPresenter
 
     private void CheckOccupation(string message)
     {
-        _view.OccupationColor = !message.StartsWith("Crénau")? "#08fca7":"#e30b45";
+        _view.OccupationColor = message.StartsWith("Créneau")? "#e30b45" : "#08fca7";
 
         _view.WorkingDay = _managerService.MakeDay();
     }
@@ -56,6 +56,7 @@ public class MainPresenter
             var user = _usersRepo[matricule];
             var sizeGiven = _view.UserMatricule.Item2;
             _managerService.AddEvent(_view.EventCreating, user, sizeGiven);
+            _view.Items = _managerService.GetEventFromDay(DateTime.Now);
             _view.WorkingDay = _managerService.MakeDay();
         }
         catch (RoomSizeException e)

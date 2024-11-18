@@ -21,9 +21,11 @@ public class EventManagerService : IEventManagerService
     public string IsOnSlot()
     {
         var eventsSlots = GetEventFromDay(DateTime.Now);
+        Console.WriteLine(eventsSlots.Count);
+
         if (!eventsSlots.Any())
         {
-            return "Libre pour le reste de la journée";
+            return "Disponible pour le reste de la journée";
         }
 
         if (eventsSlots.First().StartT <= DateTime.Now && eventsSlots.First().EndT > DateTime.Now)
@@ -36,7 +38,7 @@ public class EventManagerService : IEventManagerService
             return $"Prochain à {eventsSlots.First().StartT.ToShortTimeString()}";
         }
 
-        return $"Prochain à {eventsSlots.Skip(1).First().StartT.ToShortTimeString()}";
+        return $"Prochain à {eventsSlots.Skip(1).First().EndT.ToShortTimeString()}";
     }
 
     public IList<LineSlot> MakeDay() =>

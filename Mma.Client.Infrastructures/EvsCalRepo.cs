@@ -4,7 +4,7 @@ using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
 using Mma.Client.Domains;
 
-namespace Mma.Client.Infrastructures.filesManager;
+namespace Mma.Client.Infrastructures;
 
 public class EvsCalRepo : ICalendarRepo
 {

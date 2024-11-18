@@ -23,17 +23,16 @@ public class MainPresenter
 
         var message = _managerService.IsOnSlot();
         _view.DateOf = $"{DateTime.Now.ToLongDateString()}, {message}";
-        Console.WriteLine(_view.DateChosenFrom.Value.DateTime);
-        CheckOccupation();
+        CheckOccupation(message);
 
         //Abonnement aux évenements
         _view.DateChosenChanged += (sender, args) => OnChangeDate();
         _view.EventCreated += (sender, args) => OnEventCreated();
     }
 
-    private void CheckOccupation()
+    private void CheckOccupation(string message)
     {
-        _view.OccupationColor = _managerService.IsOnSlot().Equals("Libre pour le reste de la journée")? "#08fca7":"#e30b45";
+        _view.OccupationColor = !message.StartsWith("Crénau")? "#08fca7":"#e30b45";
 
         _view.WorkingDay = _managerService.MakeDay();
     }

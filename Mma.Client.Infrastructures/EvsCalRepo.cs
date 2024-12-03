@@ -25,6 +25,7 @@ public class EvsCalRepo : ICalendarRepo
             var serializer = new CalendarSerializer();
             serializer.Serialize(calendar, aFile, Encoding.UTF8);
         }
+
         Read();
     }
 

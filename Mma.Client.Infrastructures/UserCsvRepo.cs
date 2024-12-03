@@ -38,5 +38,5 @@ public class UserCsvRepo : IRepo<Users>
     public IList<Users> RetrieveAll() => _users;
 
     public Users this[string id]
-        => _users.FirstOrDefault(u => id.Equals(u.IdUser));
+        => _users.FirstOrDefault(u => id.Equals(u.IdUser))!;
 }

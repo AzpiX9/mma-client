@@ -58,7 +58,7 @@ public partial class App : Application
                     desktop.MainWindow = _mainWindow;
 
                     var presenter = new MainPresenter(_mainWindow,manager,userRepo);
-                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch($"{_room.IdRoom} - {_room.Nom}",DateTime.Now);
+                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom} - {_room.Nom}",dateLaunch:DateTime.Now);
                 });
         }
 

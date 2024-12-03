@@ -10,7 +10,7 @@ public class UsersTests
         string idUser = "123";
 
         // Act
-        var user = new Users(idUser);
+        var user = new Users(idUser,null,null);
 
         // Assert
         Assert.That(user.IdUser, Is.EqualTo("123"));
@@ -23,7 +23,7 @@ public class UsersTests
     public void should_UseProvidedFullName()
     {
         // Arrange
-        var user = new Users("123", "Alice Smith");
+        var user = new Users("123", "Alice Smith",null);
 
         // Assert
         Assert.That(user.NomFull, Is.EqualTo("Alice Smith"));
@@ -33,7 +33,7 @@ public class UsersTests
     public void Should_CreateUser_WithDefaultValues()
     {
         // Act
-        var user = new Users("123");
+        var user = new Users("123",null,null);
 
         // Assert
         Assert.That(user.IdUser, Is.EqualTo("123"));
@@ -96,7 +96,7 @@ public class UsersTests
     public void Should_CreateUser_WithEmptyFullName()
     {
         // Act
-        var user = new Users("103");
+        var user = new Users("103",null,null);
 
         // Assert
         Assert.That(user.NomFull, Is.EqualTo("John Doe"));
@@ -107,7 +107,7 @@ public class UsersTests
     public void Should_CreateUser_WhenNameIsValid()
     {
         // Act
-        var user = new Users("123", "John Doe");
+        var user = new Users("123", "John Doe",null);
 
         // Assert
         Assert.That(user.NomFull, Is.EqualTo("John Doe"));
@@ -117,7 +117,7 @@ public class UsersTests
     public void Should_CreateUser_WhenNameContainsHyphen()
     {
         // Act
-        var user = new Users("123", "Jean-Pierre");
+        var user = new Users("123", "Jean-Pierre",null);
 
         // Assert
         Assert.That(user.NomFull, Is.EqualTo("Jean-Pierre"));

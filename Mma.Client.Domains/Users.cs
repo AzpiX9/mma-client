@@ -4,10 +4,10 @@ using System.Text.RegularExpressions;
 
 public record Users : IUsers
 {
-    private string _email;
+    private readonly string? _email;
 
     public string IdUser { get; init; }
-    public string NomFull { get; init; } = "John Doe";
+    public string NomFull { get; init; }
 
     public string EMail
     {
@@ -23,16 +23,16 @@ public record Users : IUsers
         }
     }
 
-    public Users(string idUser, string fullName = "John Doe", string email = "j.doe@helmo.be")
+    public Users(string idUser, string? fullName, string? email)
     {
-        if (!IsValidName(fullName))
+        IdUser = idUser;
+        NomFull = fullName ?? "John Doe";
+        _email = email ?? "j.doe@helmo.be";
+
+        if (!IsValidName(NomFull))
         {
             throw new UserException($"The name '{fullName}' is invalid.");
         }
-
-        IdUser = idUser;
-        NomFull = fullName;
-        EMail = email;
     }
 
     public bool IsValidEmail(string email)

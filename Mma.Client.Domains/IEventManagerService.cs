@@ -2,7 +2,7 @@
 
 public interface IEventManagerService
 {
-    IList<LocalEvent> GetEventFromDay(DateTime date);
+    IList<ILocalEvent> GetEventFromDay(DateTime date);
 
     string IsOnSlot();
 
@@ -10,7 +10,7 @@ public interface IEventManagerService
 
     IList<LineSlot> MakeDay(DateTime date);
 
-    IList<LocalEvent> EventsDay { get; }
+    IList<ILocalEvent> EventsDay { get; }
 
     void AddEvent(LocalEvent localEvent, Users users, int nbrPeople);
 }

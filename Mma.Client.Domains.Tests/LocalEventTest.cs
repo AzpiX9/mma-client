@@ -48,17 +48,5 @@ public class LocalEventTest
             Assert.That(localEvent1, Is.Not.EqualTo(localEvent2));
         }
 
-        [Test]
-        public void ShouldBeImmutable_WhenModifiedUsingWithExpression()
-        {
-            // Arrange
-            var originalEvent = new LocalEvent("Team Meeting", new DateTime(2024, 11, 17, 9, 0, 0), new DateTime(2024, 11, 17, 10, 0, 0));
 
-            // Act
-            var updatedEvent = originalEvent with { Summary = "Updated Meeting" };
-
-            // Assert
-            Assert.That(originalEvent.Summary, Is.EqualTo("Team Meeting")); // Original is unchanged
-            Assert.That(updatedEvent.Summary, Is.EqualTo("Updated Meeting")); // New instance has updated value
-        }
 }

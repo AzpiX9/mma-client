@@ -10,7 +10,7 @@ public interface IMainView
 
     string DateOf { get; set; }
 
-    IList<LocalEvent> Items { get; set; }
+    IList<ILocalEvent> Items { get; set; }
 
     IList<LineSlot> WorkingDay { get; set; }
 

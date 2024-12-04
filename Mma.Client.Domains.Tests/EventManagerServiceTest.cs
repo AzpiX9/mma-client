@@ -28,10 +28,10 @@ public class EventManagerServiceTest
         public void ShouldRetrieveEventsOnCurrentDay_WhenInitialized()
         {
             // Arrange
-            var eventsList = new List<LocalEvent>
+            var eventsList = new List<ILocalEvent>
             {
-                new ("Event 1", DateTime.Now.AddHours(1), DateTime.Now.AddHours(2)),
-                new ("Event 2", DateTime.Now.AddHours(3), DateTime.Now.AddHours(4))
+                new LocalEvent("Event 1", DateTime.Now.AddHours(1), DateTime.Now.AddHours(2)),
+                new LocalEvent("Event 2", DateTime.Now.AddHours(3), DateTime.Now.AddHours(4))
             };
             _repo.RetrieveAll().Returns(eventsList);
 
@@ -48,10 +48,10 @@ public class EventManagerServiceTest
         {
             // Arrange
             var date = DateTime.Now.Date;
-            var eventsList = new List<LocalEvent>
+            var eventsList = new List<ILocalEvent>
             {
-                new ("Event 1", date.AddHours(1), date.AddHours(2)),
-                new ("Event 2", date.AddHours(3), date.AddHours(4))
+                new LocalEvent("Event 1", date.AddHours(1), date.AddHours(2)),
+                new LocalEvent("Event 2", date.AddHours(3), date.AddHours(4))
             };
             _repo.RetrieveAll().Returns(eventsList);
 
@@ -66,7 +66,7 @@ public class EventManagerServiceTest
         public void ShouldReturnAvailableMessage_WhenNoEventsInCurrentSlot()
         {
             // Arrange
-            _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(new List<LocalEvent>());
+            _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(new List<ILocalEvent>());
 
             // Act
             var result = _eventManagerService.IsOnSlot();
@@ -80,9 +80,9 @@ public class EventManagerServiceTest
         {
             // Arrange
             var now = DateTime.Now;
-            var eventsList = new List<LocalEvent>
+            var eventsList = new List<ILocalEvent>
             {
-                new ("Event 1", now.AddMinutes(-30), now.AddMinutes(30))
+                new LocalEvent("Event 1", now.AddMinutes(-30), now.AddMinutes(30))
             };
             _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(eventsList);
 
@@ -98,9 +98,9 @@ public class EventManagerServiceTest
         {
             // Arrange
             var now = DateTime.Now;
-            var eventsList = new List<LocalEvent>
+            var eventsList = new List<ILocalEvent>
             {
-                new ("Event 1", now.AddHours(1), now.AddHours(2))
+                new LocalEvent("Event 1", now.AddHours(1), now.AddHours(2))
             };
             _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(eventsList);
 
@@ -116,10 +116,10 @@ public class EventManagerServiceTest
         {
             // Arrange
             var now = DateTime.Now;
-            var eventsList = new List<LocalEvent>
+            var eventsList = new List<ILocalEvent>
             {
-                new ("Event 1", now.AddHours(1), now.AddHours(2)),
-                new ("Event 2", now.AddHours(3), now.AddHours(4))
+                new LocalEvent("Event 1", now.AddHours(1), now.AddHours(2)),
+                new LocalEvent("Event 2", now.AddHours(3), now.AddHours(4))
             };
             _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(eventsList);
 

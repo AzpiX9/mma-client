@@ -12,11 +12,11 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public new event PropertyChangedEventHandler PropertyChanged;
     private string _occupationColor;
 
-    private readonly ObservableCollection<LocalEvent> _events = new()
+    private readonly ObservableCollection<ILocalEvent> _events = new()
     {
-        new("AAAAAA",DateTime.Now.AddHours(-1), DateTime.Now.AddHours(2)),
-        new("BBBBBB",DateTime.Now.AddHours(4), DateTime.Now.AddHours(6)),
-        new("CCCCCC",DateTime.Now.AddHours(8), DateTime.Now.AddHours(10)),
+        new LocalEvent("AAAAAA",DateTime.Now.AddHours(-1), DateTime.Now.AddHours(2)),
+        new LocalEvent("BBBBBB",DateTime.Now.AddHours(4), DateTime.Now.AddHours(6)),
+        new LocalEvent("CCCCCC",DateTime.Now.AddHours(8), DateTime.Now.AddHours(10)),
     };
 
     private readonly ObservableCollection<LineSlot> _workingDays = new();
@@ -53,7 +53,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set => DateOfReservation.Text = value;
     }
 
-    public IList<LocalEvent> Items
+    public IList<ILocalEvent> Items
     {
         get => _events;
         set

@@ -72,7 +72,7 @@ public partial class App : Application
         {
             _room = roomRepo[roomId];
         }
-        catch (Exception e) //TODO: Utiliser une exception personnalisée
+        catch (Exception e)
         {
             Logger.Warning(e.Message);
         }

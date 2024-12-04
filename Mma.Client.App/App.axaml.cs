@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -15,7 +16,7 @@ namespace Mma.Client.App;
 
 public partial class App : Application
 {
-    private Room _room;
+    private IRoom _room;
 
     private static readonly ILogger Logger = new LoggerConfiguration()
         .WriteTo
@@ -36,38 +37,49 @@ public partial class App : Application
             Parser.Default.ParseArguments<Options>(desktop.Args)
                 .WithNotParsed(errors =>
                 {
-                    Logger.Error("Errors in command-line args detected");
-                    desktop.MainWindow = new Window();
-                    desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
+                    ClosingProcess(desktop);
                 })
                 .WithParsed(options =>
                 {
-                    if(!Check(options.PathArg, options.RoomArg)){
-                        desktop.MainWindow = new Window();
-                        desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
-                        Logger.Error("Les arguments reçus sont invalides");
+                    if(!Check(options.DbArg, options.RoomArg)){
+                        ClosingProcess(desktop);
                         return;
                     }
 
-                    var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
-                    ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
-                    IEventManagerService manager = new EventManagerService(calRepo,_room);
+                    var connectionString = options.DbArg.Split(';');
+                    var ipPort = connectionString[0].Split(':');
+                    var userRepo = new UserDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+
+                    //var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
+                    //ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
+                    ICalendarRepo calRepo = new EvsDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+                    IEventManagerService manager = new EventManagerService(calRepo.RetrieveAll(),_room);
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
 
-                    var presenter = new MainPresenter(_mainWindow,manager,userRepo);
-                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom} - {_room.Nom}",dateLaunch:DateTime.Now);
+                    var presenter = new MainPresenter(_mainWindow,manager,userRepo,calRepo);
+                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom} \n{_room.Nom}",dateLaunch:DateTime.Now);
                 });
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
+    private void ClosingProcess(IClassicDesktopStyleApplicationLifetime desktop)
+    {
+        desktop.MainWindow = new Window();
+        desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
+        Logger.Error("Les arguments reçus sont invalides");
+    }
+
     private bool Check(string? path, string? roomId)
     {
-        IRepo<Room> roomRepo = new RoomCsvRepo( path + "rooms.csv");
+        //IRepo<Room> roomRepo = new RoomCsvRepo( path + "rooms.csv");
+        var connectionString = path.Split(';');
+        var ipPort = connectionString[0].Split(':');
+        IRepo<IRoom> roomRepo = new RoomDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
         try
         {
             _room = roomRepo[roomId];
@@ -77,6 +89,6 @@ public partial class App : Application
             Logger.Warning(e.Message);
         }
 
-        return Path.Exists(path) && roomRepo.RetrieveAll().Contains(_room);
+        return roomRepo.RetrieveAll().Contains(_room);
     }
 }

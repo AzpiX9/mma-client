@@ -12,5 +12,5 @@ public interface IEventManagerService
 
     IList<ILocalEvent> EventsDay { get; }
 
-    void AddEvent(LocalEvent localEvent, Users users, int nbrPeople);
+    void TryAddEvent(ILocalEvent localEvent, Users users, int nbrPeople);
 }

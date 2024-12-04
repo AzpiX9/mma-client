@@ -1,5 +1,4 @@
-﻿using Mma.Client.Domains;
-using NSubstitute;
+﻿using NSubstitute;
 
 namespace Mma.Client.Domains.Tests;
 
@@ -21,7 +20,7 @@ public class EventManagerServiceTest
             _room = new Room("R01", "Salle de réunion", 20);
 
             // Initialiser EventManagerService
-            _eventManagerService = new EventManagerService(_repo, _room);
+            _eventManagerService = new EventManagerService(_repo.RetrieveAll(), _room);
         }
 
         [Test]
@@ -36,7 +35,7 @@ public class EventManagerServiceTest
             _repo.RetrieveAll().Returns(eventsList);
 
             // Act
-            _eventManagerService = new EventManagerService(_repo, _room);
+            _eventManagerService = new EventManagerService(_repo.RetrieveAll(), _room);
             var result = _eventManagerService.EventsDay;
 
             // Assert
@@ -138,7 +137,7 @@ public class EventManagerServiceTest
             var users = new Users("1", "John Doe", "johndoe@example.com");
 
             // Act & Assert
-            Assert.Throws<RoomSizeException>(() => _eventManagerService.AddEvent(localEvent, users, _room.Capacite + 1));
+            Assert.Throws<RoomSizeException>(() => _eventManagerService.TryAddEvent(localEvent, users, _room.Capacite + 1));
         }
 
         [Test]
@@ -148,7 +147,7 @@ public class EventManagerServiceTest
             var localEvent = new LocalEvent("Event 1", DateTime.Now, DateTime.Now.AddHours(1));
 
             // Act & Assert
-            Assert.Throws<UserException>(() => _eventManagerService.AddEvent(localEvent, null, 5));
+            Assert.Throws<UserException>(() => _eventManagerService.TryAddEvent(localEvent, null, 5));
         }
 
         [Test]
@@ -160,7 +159,7 @@ public class EventManagerServiceTest
             var nbrPeople = 5;
 
             // Act
-            _eventManagerService.AddEvent(localEvent, users, nbrPeople);
+            _eventManagerService.TryAddEvent(localEvent, users, nbrPeople);
 
             // Assert
             _repo.Received(1).WriteTo(localEvent, users);

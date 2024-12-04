@@ -6,10 +6,9 @@ public class EventManagerService : IEventManagerService
     private ICalendarRepo _repo;
     private IRoom _room;
 
-    public EventManagerService(ICalendarRepo repo, IRoom roomTargeted)
+    public EventManagerService(IList<ILocalEvent> eventsDay, IRoom roomTargeted)
     {
-        _events = repo.RetrieveAll();
-        _repo = repo;
+        _events = eventsDay;
         _room = roomTargeted;
         EventsDay = _events.Where(ev => DateTime.Now < ev.EndT)
             .OrderBy(ev => ev.StartT).ToList();
@@ -69,26 +68,21 @@ public class EventManagerService : IEventManagerService
             : new LineSlot { TimeKey = new TimeOnly(eachTime.Hours, eachTime.Minutes), Status = "#08fca7" };
     }
 
-    public void AddEvent(LocalEvent localEvent, Users users, int nbrPeople)
+    public void TryAddEvent(ILocalEvent localEvent, Users users, int nbrPeople)
     {
-        try
+        if (_room.Oversized(nbrPeople))
         {
-
-            if (_room.Oversized(nbrPeople))
-            {
-                throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
-            }
-
-            if (users == null)
-            {
-                throw new UserException("Cet utilisateur n'existe pas");
-            }
-
-            _repo.WriteTo(localEvent, users);
+            throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
         }
-        catch (LocalEventException e)
+
+        if (users == null)
         {
-            throw new UserException(e.Message);
+            throw new UserException("Cet utilisateur n'existe pas");
+        }
+
+        if (localEvent.IsWeekend())
+        {
+            throw new LocalEventException("Ne peut pas être réservé le weekend");
         }
     }
 

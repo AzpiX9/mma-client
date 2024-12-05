@@ -3,7 +3,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:presenter="clr-namespace:Mma.Client.Presentations;assembly=Mma.Client.Presentations"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="650"
         x:Class="Mma.Client.Views.MainWindow"
         x:DataType="presenter:IMainView"
         DataContext="{Binding $self}"
@@ -48,6 +48,16 @@
                     </WrapPanel>
                     <NumericUpDown Minimum="1" Name="NumberPeopleGiven"></NumericUpDown>
                     <TextBox Watermark="Votre description" Name="SummaryGiven"></TextBox>
+                    <ListBox Name="ServicesChosen" SelectionMode="Multiple,Toggle">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBoxItem Content="OONGA4"></ListBoxItem>
+                        <ListBoxItem Content="OONGA BOONGA³"></ListBoxItem>
+                        <ListBoxItem Content="OONGA BOONGA4"></ListBoxItem>
+                    </ListBox>
                     <Button Content="Réserver" Click="OnCreateNewEvent"></Button>
                 </StackPanel>
             </TabItem>

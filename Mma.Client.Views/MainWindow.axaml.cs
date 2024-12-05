@@ -28,7 +28,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     public string RoomName
     {
-        get => RoomLabel.Text;
+        get => RoomLabel.Text ?? "XXX";
         set
         {
             RoomLabel.Text = value;
@@ -49,7 +49,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     public string DateOf
     {
-        get => DateOfReservation.Text;
+        get => DateOfReservation.Text ?? "1/1/1970";
         set => DateOfReservation.Text = value;
     }
 
@@ -63,7 +63,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             {
                 _events.Add(newEvent);
             }
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
+            PropertyChanged.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
         }
     }
 
@@ -78,7 +78,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             {
                 _workingDays.Add(workingColor);
             }
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
+            PropertyChanged.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
         }
     }
 
@@ -94,6 +94,13 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     private void OnCreateNewEvent(object? sender, RoutedEventArgs e)
     {
+        foreach (var item in ServicesChosen.SelectedItems)
+        {
+            if (item is ListBoxItem listBoxItem)
+            {
+                Console.WriteLine(listBoxItem.Content);
+            }
+        }
         if (DateGiven.SelectedDate == null || BeginFrom.SelectedTime == null || EndFrom.SelectedTime == null)
         {
             return;
@@ -104,14 +111,15 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             DateGiven.SelectedDate.Value.Date.Add(EndFrom.SelectedTime.Value));
 
 
-        EventCreated?.Invoke(sender, e);
+
+        EventCreated.Invoke(sender, e);
 
     }
 
     private void DateChosen_OnSelectedDateChanged(object? sender, DatePickerSelectedValueChangedEventArgs e)
     {
         DateChosenFrom = DateChosen.SelectedDate;
-        DateChosenChanged?.Invoke(this, EventArgs.Empty);
+        DateChosenChanged.Invoke(this, EventArgs.Empty);
     }
 
     public LocalEvent EventCreating
@@ -139,7 +147,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     private void SelectingItemsControl_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
+        PropertyChanged.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
     }
 }

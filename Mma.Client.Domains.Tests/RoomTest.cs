@@ -9,7 +9,7 @@ public class RoomTest
     public void ShouldSetDefaultValues_WhenNullParametersArePassedToConstructor()
     {
         // Act
-        var room = new Room(null, null, 0);
+        var room = new Room(null!, null!, 0);
 
         // Assert
         Assert.That(room.IdRoom, Is.EqualTo("R00"));

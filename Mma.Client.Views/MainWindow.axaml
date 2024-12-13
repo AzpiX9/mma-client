@@ -24,12 +24,12 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Spacing="8" Margin="0,8">
-                                        <TextBlock Text="{Binding Summary}" FontSize="24"></TextBlock>
+                                        <TextBlock Text="{Binding Description}" FontSize="24"></TextBlock>
                                         <WrapPanel>
-                                            <TextBlock Text="{Binding StartT.TimeOfDay.Hours, StringFormat='de {0}h'}"/>
-                                            <TextBlock Text="{Binding StartT.TimeOfDay.Minutes}"/>
-                                            <TextBlock Text="{Binding EndT.TimeOfDay.Hours, StringFormat=' à {0}h'}"/>
-                                            <TextBlock Text="{Binding EndT.TimeOfDay.Minutes}"></TextBlock>
+                                            <TextBlock Text="{Binding Debut.Hour, StringFormat='de {0}h'}"/>
+                                            <TextBlock Text="{Binding Debut.Minute}"/>
+                                            <TextBlock Text="{Binding Fin.Hour, StringFormat=' à {0}h'}"/>
+                                            <TextBlock Text="{Binding Fin.Minute}"></TextBlock>
                                         </WrapPanel>
                                     </StackPanel>
                                 </DataTemplate>
@@ -38,27 +38,33 @@
                     </StackPanel>
             </TabItem>
             <TabItem Header="Demande de réservation">
-                <StackPanel Margin="16" Spacing="16" MaxWidth="600">
+                <StackPanel Margin="4" Spacing="4" >
                     <TextBlock FontSize="32" Name="TitleReservation" Text="{Binding RoomName}"/>
-                    
-                    <Label Content="Votre matricule"/><TextBox Name="MatriculeGiven"/>
-                    <Label Content="Date"/><DatePicker Name="DateGiven"/>
+                    <Label FontSize="16" Content="Votre matricule"/><TextBox Name="MatriculeGiven"/>
+                    <Label FontSize="16" Content="Date"/><DatePicker Name="DateGiven"/>
+                    <Label FontSize="16" Content="Créneau"/>
                     <WrapPanel>
-                        <TimePicker Name="BeginFrom"/><TimePicker Name="EndFrom"/>
+                        <TextBlock Margin="32,6" Text="De"/><TimePicker x:Name="BeginFrom" MinuteIncrement="30"/>
+                        <TextBlock Margin="32,6" Text="à"/><TimePicker x:Name="EndFrom" MinuteIncrement="30"/>
                     </WrapPanel>
+                    <Label FontSize="16" Content="Nombre de personnes"/>
                     <NumericUpDown Minimum="1" Name="NumberPeopleGiven"></NumericUpDown>
+                    <Label FontSize="16" Content="Description"/>
                     <TextBox Watermark="Votre description" Name="SummaryGiven"></TextBox>
-                    <ListBox Name="ServicesChosen" SelectionMode="Multiple,Toggle">
+                    <Label FontSize="16" Content="Services"/>
+                    <ListBox Name="ServicesChosen" SelectionMode="Multiple,Toggle" ItemsSource="{Binding PossibleServices}">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" />
+                                <WrapPanel />
                             </ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
-                        <ListBoxItem Content="OONGA4"></ListBoxItem>
-                        <ListBoxItem Content="OONGA BOONGA³"></ListBoxItem>
-                        <ListBoxItem Content="OONGA BOONGA4"></ListBoxItem>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="presenter:IMainView">
+                                <TextBlock Text="{Binding PossibleServices}"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                     </ListBox>
-                    <Button Content="Réserver" Click="OnCreateNewEvent"></Button>
+                    <Button Width="300" Margin="8" FontSize="20" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Background="DarkSlateBlue" Foreground="AntiqueWhite" Content="Réserver" Click="OnCreateNewEvent"/>
                 </StackPanel>
             </TabItem>
         </TabControl>    
@@ -67,7 +73,7 @@
             <ItemsControl ItemsSource="{Binding WorkingDay}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                            <TextBlock FontSize="16" Margin="0,2" Background="{Binding Status}" FontWeight="Bold" Padding="6" Text="{Binding TimeKey}"/>
+                            <TextBlock FontSize="16" Margin="0,2" Background="{Binding Status}" FontWeight="Bold" Padding="6" Text="{Binding TimeGiven}"/>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

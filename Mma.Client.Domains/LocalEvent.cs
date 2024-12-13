@@ -15,7 +15,7 @@ public class LocalEvent(string summary, DateTime startT, DateTime endT) : ILocal
         get => _services;
         set
         {
-            if (value == null)
+            if (Equals(value, _services))
             {
                 return;
             }
@@ -25,8 +25,40 @@ public class LocalEvent(string summary, DateTime startT, DateTime endT) : ILocal
         }
     }
 
-
     public bool IsWeekend() =>
         (StartT.DayOfWeek == DayOfWeek.Saturday || StartT.DayOfWeek == DayOfWeek.Sunday) ||
         (EndT.DayOfWeek == DayOfWeek.Saturday || EndT.DayOfWeek == DayOfWeek.Sunday);
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is not LocalEvent other)
+        {
+            return false;
+        }
+
+        return Summary == other.Summary &&
+               StartT == other.StartT &&
+               EndT == other.EndT;
+    }
+
+    public override int GetHashCode()
+        => HashCode.Combine(Summary, StartT, EndT);
+
+    public static bool operator ==(LocalEvent? left, LocalEvent? right)
+    {
+        if (left is null && right is null)
+        {
+            return true;
+        }
+
+        if (left is null || right is null)
+        {
+            return false;
+        }
+
+        return left.Equals(right);
+    }
+
+    public static bool operator !=(LocalEvent? left, LocalEvent? right)
+        => !(left == right);
 }

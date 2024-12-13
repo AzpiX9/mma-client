@@ -54,12 +54,13 @@ public partial class App : Application
                     //ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
                     ICalendarRepo calRepo = new EvsDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
                     IEventManagerService manager = new EventManagerService(calRepo.RetrieveAll(),_room);
+                    IServiceRepo servicesRepo = new ServiceDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
-
-                    var presenter = new MainPresenter(_mainWindow,manager,userRepo,calRepo);
+                    var repoManager = new RepoManager(calRepo, servicesRepo,userRepo);
+                    var presenter = new MainPresenter(_mainWindow,manager,repoManager);
                     desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom} \n{_room.Nom}",dateLaunch:DateTime.Now);
                 });
         }

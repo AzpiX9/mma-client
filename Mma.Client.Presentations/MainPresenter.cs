@@ -62,7 +62,7 @@ public class MainPresenter
             var sizeGiven = _view.UserMatricule.Item2;
             _managerService.TryAddEvent(_view.EventCreating.Transform(_view.RoomName).ToLocalEvent(), user, sizeGiven);
             _view.Items = _managerService.GetEventFromDay(DateTime.Now).Select(a => new LocalEventViewModel(a.Summary,TimeOnly.FromDateTime(a.StartT),TimeOnly.FromDateTime(a.EndT))).ToList();
-            _manager.WriteNewEvent(_view.EventCreating.Transform(_view.RoomName), new List<string>());
+            _manager.WriteNewEvent(_view.EventCreating.Transform(_view.RoomName), _view.SelectedServices);
             _view.WorkingDay = _managerService.MakeDay().Select(lineslotVM => new LineSlotViewModel(lineslotVM.TimeKey,lineslotVM.Status)).ToList();
         }
         catch (RoomSizeException e)

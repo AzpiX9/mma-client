@@ -12,6 +12,7 @@ public class EvsCalRepo : ICalendarRepo
     private readonly string _pathFile;
     private readonly string _roomId;
     private IList<ILocalEvent> _events = new List<ILocalEvent>();
+    private string _lastId = string.Empty;
 
     public EvsCalRepo(string pathFile, string roomId)
     {
@@ -73,7 +74,7 @@ public class EvsCalRepo : ICalendarRepo
         }
     }
 
-    public void WriteTo(ILocalEvent obj, IUsers organizer)
+    public void WriteTo(BookingCreating obj, IUsers organizer)
     {
         if (obj.IsWeekend())
         {
@@ -85,26 +86,28 @@ public class EvsCalRepo : ICalendarRepo
 
         var newEvent = new CalendarEvent
         {
-            Summary = obj.Summary,
-            Start = new CalDateTime(obj.StartT,"utc"),
-            End = new CalDateTime(obj.EndT,"utc"),
+            Summary = obj.Description,
+            Start = new CalDateTime(obj.Debut,"utc"),
+            End = new CalDateTime(obj.Fin,"utc"),
             Location = _roomId,
-            Uid = $"{_roomId}-{obj.StartT}-{organizer.IdUser}",
+            Uid = $"{_roomId}-{obj.Debut}-{organizer.IdUser}",
             Organizer = new Organizer($"{organizer.NomFull}_{organizer.IdUser}_{organizer.EMail}"),
         };
 
         if (cal.Events.Any(e => EventsOverlap(newEvent, e)))
         {
-            throw new LocalEventException($"Créneau {obj.StartT} déja occupé");
+            throw new LocalEventException($"Créneau {obj.Debut} déja occupé");
         }
 
         cal.Events.Add(newEvent);
-        _events.Add(obj);
-
+        _events.Add(obj.ToLocalEvent());
+        _lastId = newEvent.DtStamp.ToString();
         var serializer = new CalendarSerializer();
         File.WriteAllText(_pathFile, serializer.SerializeToString(cal));
         Console.WriteLine("Success");
     }
+
+    public string GetLastId() => _lastId;
 
     private bool EventsOverlap(CalendarEvent newEvent, CalendarEvent existingEvent)
         => newEvent.Start.AsUtc < existingEvent.End.AsUtc && newEvent.End.AsUtc > existingEvent.Start.AsUtc;

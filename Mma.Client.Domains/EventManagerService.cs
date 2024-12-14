@@ -3,7 +3,6 @@
 public class EventManagerService : IEventManagerService
 {
     private IList<ILocalEvent> _events;
-    private ICalendarRepo _repo;
     private IRoom _room;
 
     public EventManagerService(IList<ILocalEvent> eventsDay, IRoom roomTargeted)
@@ -68,16 +67,16 @@ public class EventManagerService : IEventManagerService
             : new LineSlot { TimeKey = new TimeOnly(eachTime.Hours, eachTime.Minutes), Status = "#08fca7" };
     }
 
-    public void TryAddEvent(ILocalEvent localEvent, Users users, int nbrPeople)
+    public void TryAddEvent(ILocalEvent localEvent, IUsers? users, int nbrPeople)
     {
-        if (_room.Oversized(nbrPeople))
-        {
-            throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
-        }
-
         if (users == null)
         {
             throw new UserException("Cet utilisateur n'existe pas");
+        }
+
+        if (_room.Oversized(nbrPeople))
+        {
+            throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
         }
 
         if (localEvent.IsWeekend())
@@ -86,9 +85,5 @@ public class EventManagerService : IEventManagerService
         }
     }
 
-    public IList<ILocalEvent> EventsDay
-    {
-        get;
-        set;
-    }
+    public IList<ILocalEvent> EventsDay { get; }
 }

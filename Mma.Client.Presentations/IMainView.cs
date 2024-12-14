@@ -16,9 +16,9 @@ public interface IMainView
 
     DateTimeOffset? DateChosenFrom { get; set; }
 
-    event EventHandler<EventArgs> DateChosenChanged;
+    event EventHandler<EventArgs>? DateChosenChanged;
 
-    event EventHandler<EventArgs> EventCreated;
+    event EventHandler<EventArgs>? EventCreated;
 
     public BookingInput EventCreating { get; set; }
 
@@ -26,7 +26,7 @@ public interface IMainView
 
     public (string, int) UserMatricule { get ; set ; }
 
-    public IList<string> SelectedServices {get; set; }
+    public IList<string>? SelectedServices {get; set; }
 
     public ObservableCollection<string> PossibleServices { get; set; }
 }

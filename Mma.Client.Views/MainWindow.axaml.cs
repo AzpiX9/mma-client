@@ -8,8 +8,8 @@ namespace Mma.Client.Views;
 
 public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 {
-    public new event PropertyChangedEventHandler PropertyChanged;
-    private string _occupationColor;
+    public new event PropertyChangedEventHandler? PropertyChanged;
+    private string _occupationColor = "#000000";
     private ObservableCollection<string> _possibleServices = [];
     private IList<string> _services = [];
 
@@ -46,12 +46,12 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
-    public IList<string> SelectedServices
+    public IList<string>? SelectedServices
     {
         get => _services;
         set
         {
-            if (Equals(value, _services))
+            if (Equals(value, _services) || (value is null))
             {
                 return;
             }
@@ -77,7 +77,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             {
                 _events.Add(newEvent);
             }
-            PropertyChanged.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
         }
     }
 
@@ -92,7 +92,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             {
                 _workingDays.Add(workingColor);
             }
-            PropertyChanged.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
         }
     }
 
@@ -102,27 +102,40 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         set => DateChosen.SelectedDate = value;
     }
 
-    public event EventHandler<EventArgs> DateChosenChanged;
+    public event EventHandler<EventArgs>? DateChosenChanged;
 
-    public event EventHandler<EventArgs> EventCreated;
+    public event EventHandler<EventArgs>? EventCreated;
 
     private void OnCreateNewEvent(object? sender, RoutedEventArgs e)
     {
-        SelectedServices = ServicesChosen.SelectedItems.Cast<string>().ToList();
+        var serviceMapped = new Dictionary<string, int>();
+        var index = 1;
+        foreach (var aService in _possibleServices)
+        {
+            serviceMapped.Add(aService,index);
+            index++;
+        }
+        SelectedServices = ServicesChosen?.SelectedItems?.Cast<string>().ToList() ;
+        var indices = SelectedServices?.Select(str => serviceMapped.TryGetValue(str, out var value) ? value : -1).ToList();
+        SelectedServices = indices?.Select(indexe => indexe.ToString()).ToList();
+        Console.WriteLine($"Selected services: {string.Join(", ", SelectedServices)}");
+        if (DateGiven.SelectedDate == null || BeginFrom.SelectedTime == null || EndFrom.SelectedTime == null)
+        {
+            return;
+        }
 
-        //TODO: à remettre quand tout est bon
         EventCreating = new BookingInput(UserMatricule.Item1,DateOnly.FromDateTime(DateGiven.SelectedDate.Value.Date), TimeOnly.FromTimeSpan(BeginFrom.SelectedTime.Value),TimeOnly.FromTimeSpan(EndFrom.SelectedTime.Value),SummaryGiven.Text ?? "NoNameGiven",int.Parse(NumberPeopleGiven.Value.Value.ToString()),SelectedServices);
 
-        //Console.WriteLine($"EVENT => {EventCreating}\nSERVICES_CHOSEN => {string.Join(", ",SelectedServices)}");
 
-        //EventCreated.Invoke(sender, e);
-        ServicesChosen.SelectedItems.Clear();
+        EventCreated?.Invoke(sender, e);
+        ServicesChosen?.SelectedItems?.Clear();
+        SelectedServices.Clear();
     }
 
     private void DateChosen_OnSelectedDateChanged(object? sender, DatePickerSelectedValueChangedEventArgs e)
     {
         DateChosenFrom = DateChosen.SelectedDate;
-        DateChosenChanged.Invoke(this, EventArgs.Empty);
+        DateChosenChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public BookingInput EventCreating
@@ -169,7 +182,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     private void SelectingItemsControl_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        PropertyChanged.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WorkingDay)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Items)));
     }
 }

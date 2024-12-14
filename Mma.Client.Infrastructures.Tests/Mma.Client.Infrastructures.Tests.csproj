@@ -41,7 +41,7 @@
     </Content>
     <None Remove="Resources\Event2.ics" />
     <Content Include="Resources\Event2.ics">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <None Remove="Resources\users.csv" />
     <Content Include="Resources\users.csv">

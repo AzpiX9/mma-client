@@ -1,5 +1,6 @@
 ﻿namespace Mma.Client.Domains;
 
-public interface ICalendarRepo : IRepo<ILocalEvent>, IWriteRepo<ILocalEvent, IUsers>
+public interface ICalendarRepo : IRepo<ILocalEvent>, IWriteRepo<BookingCreating, IUsers>
 {
+    string GetLastId();
 }

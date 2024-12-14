@@ -2,9 +2,10 @@
 
 using System.Text.RegularExpressions;
 
+
 public record Users : IUsers
 {
-    private readonly string? _email;
+    private string _email;
 
     public string IdUser { get; init; }
     public string NomFull { get; init; }
@@ -18,7 +19,6 @@ public record Users : IUsers
             {
                 throw new UserException($"The email '{value}' is invalid.");
             }
-
             _email = value;
         }
     }
@@ -27,16 +27,25 @@ public record Users : IUsers
     {
         IdUser = idUser;
         NomFull = fullName ?? "John Doe";
-        _email = email ?? "j.doe@helmo.be";
 
         if (!IsValidName(NomFull))
         {
-            throw new UserException($"The name '{fullName}' is invalid.");
+            throw new UserException($"The name '{NomFull}' is invalid.");
+        }
+
+        _email = email ?? "j.doe@helmo.be";
+
+        if (!IsValidEmail(_email))
+        {
+            throw new UserException($"The email '{_email}' is invalid.");
         }
     }
 
     public bool IsValidEmail(string email)
     {
+        if (string.IsNullOrWhiteSpace(email))
+            return false;
+
         var regex = new Regex(@"^[^\s@]+@[^\s@]+\.[^\s@]+$");
         return regex.IsMatch(email);
     }

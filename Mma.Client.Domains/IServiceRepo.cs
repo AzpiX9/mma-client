@@ -1,6 +1,4 @@
-﻿using Mma.Client.Domains;
-
-namespace Mma.Client.Infrastructures;
+﻿namespace Mma.Client.Domains;
 
 public interface IServiceRepo : IRepo<string>
 {

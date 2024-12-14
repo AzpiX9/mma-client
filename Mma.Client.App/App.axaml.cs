@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -10,13 +11,14 @@ using Mma.Client.Domains;
 using Mma.Client.Infrastructures;
 using Mma.Client.Presentations;
 using Mma.Client.Views;
+using MySql.Data.MySqlClient;
 using Serilog;
 
 namespace Mma.Client.App;
 
 public partial class App : Application
 {
-    private IRoom _room;
+    private IRoom? _room;
 
     private static readonly ILogger Logger = new LoggerConfiguration()
         .WriteTo
@@ -61,14 +63,14 @@ public partial class App : Application
                     desktop.MainWindow = _mainWindow;
                     var repoManager = new RepoManager(calRepo, servicesRepo,userRepo);
                     var presenter = new MainPresenter(_mainWindow,manager,repoManager);
-                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom} \n{_room.Nom}",dateLaunch:DateTime.Now);
+                    desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom}",dateLaunch:DateTime.Now);
                 });
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void ClosingProcess(IClassicDesktopStyleApplicationLifetime desktop)
+    private static void ClosingProcess(IClassicDesktopStyleApplicationLifetime desktop)
     {
         desktop.MainWindow = new Window();
         desktop.MainWindow.Loaded += (o, e) => desktop.MainWindow.Close();
@@ -78,18 +80,35 @@ public partial class App : Application
     private bool Check(string? path, string? roomId)
     {
         //IRepo<Room> roomRepo = new RoomCsvRepo( path + "rooms.csv");
-        var connectionString = path.Split(';');
-        var ipPort = connectionString[0].Split(':');
-        IRepo<IRoom> roomRepo = new RoomDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
-        try
+        if (roomId == null || path == null || !path.Contains(':') || !path.Contains(';'))
         {
-            _room = roomRepo[roomId];
-        }
-        catch (Exception e)
-        {
-            Logger.Warning(e.Message);
+            return false;
         }
 
-        return roomRepo.RetrieveAll().Contains(_room);
+        var connectionString = path.Split(';');
+        var ipPort = connectionString[0].Split(':');
+        //var ids = ipPort[0].Split('@');
+
+        if (!MyRegex().IsMatch(ipPort[0]) || int.Parse(ipPort[1]) > 65535)
+        {
+            return false;
+        }
+
+        try
+        {
+            IRepo<IRoom> roomRepo = new RoomDbRepo(ipPort[0], int.Parse(ipPort[1]), "Q210138", connectionString[1].Split('=')[1], connectionString[2].Split('=')[1]);
+            _room = roomRepo[roomId];
+            return roomRepo.RetrieveAll().Contains(_room);
+        }
+        catch(MySqlException e)
+        {
+            Logger.Warning("Addresse de BD invalide");
+            Logger.Error(e.Message);
+            return false;
+        }
+
     }
+
+    [GeneratedRegex(@"^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$")]
+    private static partial Regex MyRegex();
 }

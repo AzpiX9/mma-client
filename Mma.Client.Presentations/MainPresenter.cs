@@ -52,7 +52,6 @@ public class MainPresenter
 
     public void OnEventCreated()
     {
-        //TODO: utiliser une classe qui gère les services et les reservations
         var services = _view.SelectedServices;
         Console.WriteLine(services.Count);
         try

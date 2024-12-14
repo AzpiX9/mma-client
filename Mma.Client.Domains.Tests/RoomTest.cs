@@ -92,4 +92,18 @@ public class RoomTest
         // Assert
         Assert.That(room.Capacite, Is.EqualTo(-10)); // No validation means it accepts the negative value
     }
+
+    [Test]
+    public void ShouldReturnTrueWhenCapacityIsOverTheRoomSize()
+    {
+        var room = new Room("R01", "Meeting Room", 20);
+        Assert.That(room.Oversized(21), Is.True);
+    }
+
+    [Test]
+    public void ShouldReturnFalseWhenCapacityIsUnderTheRoomSize()
+    {
+        var room = new Room("R01", "Meeting Room", 20);
+        Assert.That(room.Oversized(7), Is.False);
+    }
 }

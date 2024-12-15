@@ -52,6 +52,10 @@
     <Content Include="Resources\rooms.csv">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <None Remove="Resources\dbTests.sqlite" />
+    <Content Include="Resources\dbTests.sqlite">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

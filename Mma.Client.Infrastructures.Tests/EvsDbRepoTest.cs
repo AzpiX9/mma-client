@@ -8,9 +8,8 @@ namespace Mma.Client.Infrastructures.Tests;
 [TestFixture]
 public class EvsDbRepoTest
 {
-
-   private string DatabaseFilePath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "TestDatabase.db");
-    private string ConnectionString => $"Data Source={DatabaseFilePath};Version=3;";
+    private string DatabaseFilePath => Path.Join("Resources", "dbTests.sqlite");
+    private string ConnectionString => $"Server=127.0.0.1;Port=3306;Database={DatabaseFilePath};User Id=root;Password=password;";
 
     [SetUp]
     public void SetUp()
@@ -24,10 +23,11 @@ public class EvsDbRepoTest
         // Nettoyer la base de données
         using var connection = new SQLiteConnection(ConnectionString);
         connection.Open();
-
-        using var command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM Reservation;";
-        command.ExecuteNonQuery();
+        using var delExists = new SQLiteCommand($"DROP TABLE IF EXISTS Reservation", connection);
+        delExists.ExecuteNonQuery();
+        using var commandCreat = connection.CreateCommand();
+        commandCreat.CommandText = "CREATE TABLE Reservation (idReservation INTEGER PRIMARY KEY AUTOINCREMENT,salle VARCHAR(5),matricule VARCHAR(7),jourReservation VARCHAR(11),debut VARCHAR(11),fin VARCHAR(11),description VARCHAR(25),nbPersonnes INTEGER);";
+        commandCreat.ExecuteNonQuery();
     }
 
     private void SeedData()
@@ -44,6 +44,30 @@ public class EvsDbRepoTest
                 ('B202', '54321', '2024-12-14', '14:00:00', '16:00:00', 'Weekend Event', 20);
         ";
         command.ExecuteNonQuery();
+    }
+
+    [Test]
+    public void Read_ShouldRetrieveAllEvents()
+    {
+        // Arrange
+        SeedData();
+        var repo = new EvsDbRepo(ConnectionString,"A101");
+
+        // Act
+        //var events = repo.RetrieveAll();
+
+        // Assert
+        //Assert.That(events, Has.Count.EqualTo(1));
+
+        //var event1 = events[0];
+        //Assert.Multiple(() =>
+        //{
+        //    Assert.That(event1.Summary, Is.EqualTo("Morning Meeting"));
+        //    Assert.That(new DateTime(2024, 12, 13, 8, 0, 0), Is.EqualTo(event1.StartT));
+        //    Assert.That(new DateTime(2024, 12, 13, 10, 0, 0), Is.EqualTo(event1.EndT));
+        //});
+
+
     }
 
 

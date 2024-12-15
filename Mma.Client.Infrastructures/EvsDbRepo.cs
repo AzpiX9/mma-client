@@ -8,10 +8,13 @@ public class EvsDbRepo : ICalendarRepo
     private string _connectionString;
     private IList<ILocalEvent> _events = new List<ILocalEvent>();
     private string _lastId = string.Empty;
+    private readonly string _room;
 
-    public EvsDbRepo(string ip, int port, string database, string user, string password)
+    public EvsDbRepo(string connectionString, string roomId)
     {
-        _connectionString = $"Server={ip};Port={port};Database={database};User ID={user};Password={password}";
+        //_connectionString = $"Server={ip};Port={port};Database={database};User ID={user};Password={password}";
+        _connectionString = connectionString;
+        _room = roomId;
         Read();
     }
 
@@ -20,8 +23,9 @@ public class EvsDbRepo : ICalendarRepo
         _events.Clear();
         using var connection = new MySqlConnection(_connectionString);
         connection.Open();
-        var query = "SELECT * FROM Reservation";
+        var query = "SELECT * FROM Reservation WHERE salle = @salle";
         using var command = new MySqlCommand(query,connection);
+        command.Parameters.AddWithValue("@salle", _room);
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {

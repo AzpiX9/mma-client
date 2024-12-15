@@ -115,6 +115,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             serviceMapped.Add(aService,index);
             index++;
         }
+
         SelectedServices = ServicesChosen?.SelectedItems?.Cast<string>().ToList() ;
         var indices = SelectedServices?.Select(str => serviceMapped.TryGetValue(str, out var value) ? value : -1).ToList();
         SelectedServices = indices?.Select(indexe => indexe.ToString()).ToList();
@@ -124,7 +125,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
             return;
         }
 
-        EventCreating = new BookingInput(UserMatricule.Item1,DateOnly.FromDateTime(DateGiven.SelectedDate.Value.Date), TimeOnly.FromTimeSpan(BeginFrom.SelectedTime.Value),TimeOnly.FromTimeSpan(EndFrom.SelectedTime.Value),SummaryGiven.Text ?? "NoNameGiven",int.Parse(NumberPeopleGiven.Value.Value.ToString()),SelectedServices);
+        EventCreating = new BookingInput(UserMatricule.Item1,DateOnly.FromDateTime(DateGiven.SelectedDate.Value.Date), TimeOnly.FromTimeSpan(BeginFrom.SelectedTime.Value),TimeOnly.FromTimeSpan(EndFrom.SelectedTime.Value),SummaryGiven.Text ?? "NoNameGiven",UserMatricule.Item2,SelectedServices);
 
 
         EventCreated?.Invoke(sender, e);

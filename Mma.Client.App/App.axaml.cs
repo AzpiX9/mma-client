@@ -45,6 +45,7 @@ public partial class App : Application
                 {
                     if(!Check(options.DbArg, options.RoomArg)){
                         ClosingProcess(desktop);
+                        Console.WriteLine("closing..");
                         return;
                     }
 

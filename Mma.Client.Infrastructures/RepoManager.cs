@@ -1,4 +1,5 @@
 ﻿using Mma.Client.Domains;
+using MySql.Data.MySqlClient;
 
 namespace Mma.Client.Infrastructures;
 
@@ -21,9 +22,22 @@ public class RepoManager : IRepoManager
 
     public void WriteNewEvent(BookingCreating booking, IList<string> services)
     {
-        var user = _userRepo[booking.UserMatr];
-        _repo.WriteTo(booking,user);
-        _servo.WriteServices(services,_repo.GetLastId());
+        using var connection = new MySqlConnection(_repo.Connection);
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
+
+        try
+        {
+            var user = _userRepo[booking.UserMatr];
+            _repo.WriteTo(booking,user);
+            _servo.WriteServices(services,_repo.LastId);
+            transaction.Commit();
+        }
+        catch
+        {
+            transaction.Rollback();
+            throw;
+        }
     }
 
     public IUsers RetriveAnyUserFromMatr(string matrId) => _userRepo[matrId];

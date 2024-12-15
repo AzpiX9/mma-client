@@ -107,7 +107,9 @@ public class EvsCalRepo : ICalendarRepo
         Console.WriteLine("Success");
     }
 
-    public string GetLastId() => _lastId;
+    public string LastId => _lastId;
+
+    public string Connection => string.Empty;
 
     private bool EventsOverlap(CalendarEvent newEvent, CalendarEvent existingEvent)
         => newEvent.Start.AsUtc < existingEvent.End.AsUtc && newEvent.End.AsUtc > existingEvent.Start.AsUtc;

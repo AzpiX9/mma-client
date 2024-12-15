@@ -67,5 +67,7 @@ public class EvsDbRepo : ICalendarRepo
         }
     }
 
-    public string GetLastId() => _lastId;
+    public string LastId => _lastId;
+
+    public string Connection => _connectionString;
 }

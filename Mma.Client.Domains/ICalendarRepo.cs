@@ -2,5 +2,7 @@
 
 public interface ICalendarRepo : IRepo<ILocalEvent>, IWriteRepo<BookingCreating, IUsers>
 {
-    string GetLastId();
+    string LastId { get; }
+
+    string Connection { get; }
 }

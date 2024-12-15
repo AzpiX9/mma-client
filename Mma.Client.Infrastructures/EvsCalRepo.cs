@@ -11,17 +11,18 @@ public class EvsCalRepo : ICalendarRepo
 {
     private readonly string _pathFile;
     private readonly string _roomId;
-    private IList<LocalEvent> _events = new List<LocalEvent>();
+    private IList<ILocalEvent> _events = new List<ILocalEvent>();
+    private string _lastId = string.Empty;
 
     public EvsCalRepo(string pathFile, string roomId)
     {
         _pathFile = pathFile;
         _roomId = roomId;
-        if (!File.Exists(_pathFile))
+        if (new FileInfo(_pathFile).Length <= 3 || !File.Exists(_pathFile))
         {
-            using var aFile = File.Create(_pathFile);
-            Calendar calendar = new Calendar();
             Console.WriteLine("creating calendar...");
+            using var aFile = File.Create(_pathFile);
+            var calendar = new Calendar();
             var serializer = new CalendarSerializer();
             serializer.Serialize(calendar, aFile, Encoding.UTF8);
         }
@@ -38,10 +39,9 @@ public class EvsCalRepo : ICalendarRepo
         var events = cal.Events.Where(ev => ev.Location != null && ev.Location.Contains(_roomId))
             .ToList();
 
-        foreach (var ev in events)
+        foreach (var dto in events.Select(ev => Parse(ev)))
         {
-            var dto = Parse(ev);
-            _events.Add(new(dto.Summary, dto.Start, dto.End));
+            _events.Add(new LocalEvent(dto.Summary, dto.Start, dto.End));
         }
     }
 
@@ -52,9 +52,9 @@ public class EvsCalRepo : ICalendarRepo
     private EventDto Parse(CalendarEvent eventGiven) =>
         new(eventGiven.Summary, eventGiven.DtStart.AsUtc, eventGiven.DtEnd.AsUtc);
 
-    public IList<LocalEvent> RetrieveAll() => _events;
+    public IList<ILocalEvent> RetrieveAll() => _events;
 
-    public LocalEvent this[string id]
+    public ILocalEvent this[string id]
     {
         get
         {
@@ -74,9 +74,9 @@ public class EvsCalRepo : ICalendarRepo
         }
     }
 
-    public void WriteTo(LocalEvent obj, IUsers organizer)
+    public void WriteTo(BookingCreating obj, IUsers organizer)
     {
-        if (IsWeekend(obj))
+        if (obj.IsWeekend())
         {
             return;
         }
@@ -86,31 +86,31 @@ public class EvsCalRepo : ICalendarRepo
 
         var newEvent = new CalendarEvent
         {
-            Summary = obj.Summary,
-            Start = new CalDateTime(obj.StartT,"utc"),
-            End = new CalDateTime(obj.EndT,"utc"),
+            Summary = obj.Description,
+            Start = new CalDateTime(obj.Debut,"utc"),
+            End = new CalDateTime(obj.Fin,"utc"),
             Location = _roomId,
-            Uid = $"{_roomId}-{obj.StartT}-{organizer.IdUser}",
+            Uid = $"{_roomId}-{obj.Debut}-{organizer.IdUser}",
             Organizer = new Organizer($"{organizer.NomFull}_{organizer.IdUser}_{organizer.EMail}"),
         };
 
         if (cal.Events.Any(e => EventsOverlap(newEvent, e)))
         {
-            throw new LocalEventException($"Créneau {obj.StartT} déja occupé");
+            throw new LocalEventException($"Créneau {obj.Debut} déja occupé");
         }
 
         cal.Events.Add(newEvent);
-        _events.Add(obj);
-
+        _events.Add(obj.ToLocalEvent());
+        _lastId = newEvent.DtStamp.ToString();
         var serializer = new CalendarSerializer();
         File.WriteAllText(_pathFile, serializer.SerializeToString(cal));
         Console.WriteLine("Success");
     }
 
+    public string LastId => _lastId;
+
+    public string Connection => string.Empty;
+
     private bool EventsOverlap(CalendarEvent newEvent, CalendarEvent existingEvent)
         => newEvent.Start.AsUtc < existingEvent.End.AsUtc && newEvent.End.AsUtc > existingEvent.Start.AsUtc;
-
-    private static bool IsWeekend(LocalEvent obj) =>
-        (obj.StartT.DayOfWeek == DayOfWeek.Saturday || obj.StartT.DayOfWeek == DayOfWeek.Sunday) ||
-        (obj.EndT.DayOfWeek == DayOfWeek.Saturday || obj.EndT.DayOfWeek == DayOfWeek.Sunday);
 }

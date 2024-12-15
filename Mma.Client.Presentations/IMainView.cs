@@ -1,4 +1,4 @@
-﻿using Mma.Client.Domains;
+﻿using System.Collections.ObjectModel;
 
 namespace Mma.Client.Presentations;
 
@@ -10,19 +10,23 @@ public interface IMainView
 
     string DateOf { get; set; }
 
-    IList<LocalEvent> Items { get; set; }
+    IList<LocalEventViewModel> Items { get; set; }
 
-    IList<LineSlot> WorkingDay { get; set; }
+    IList<LineSlotViewModel> WorkingDay { get; set; }
 
     DateTimeOffset? DateChosenFrom { get; set; }
 
-    event EventHandler<EventArgs> DateChosenChanged;
+    event EventHandler<EventArgs>? DateChosenChanged;
 
-    event EventHandler<EventArgs> EventCreated;
+    event EventHandler<EventArgs>? EventCreated;
 
-    public LocalEvent EventCreating { get; set; }
+    public BookingInput EventCreating { get; set; }
 
     public string ErrorMessage { get; set; }
 
     public (string, int) UserMatricule { get ; set ; }
+
+    public IList<string>? SelectedServices {get; set; }
+
+    public ObservableCollection<string> PossibleServices { get; set; }
 }

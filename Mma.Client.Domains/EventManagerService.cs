@@ -2,39 +2,36 @@
 
 public class EventManagerService : IEventManagerService
 {
-    private IList<LocalEvent> _events;
-    private ICalendarRepo _repo;
-    private Room _room;
+    private IList<ILocalEvent> _events;
+    private IRoom _room;
 
-    public EventManagerService(ICalendarRepo repo, Room roomTargeted)
+    public EventManagerService(IList<ILocalEvent> eventsDay, IRoom roomTargeted)
     {
-        _events = repo.RetrieveAll();
-        _repo = repo;
+        _events = eventsDay;
         _room = roomTargeted;
         EventsDay = _events.Where(ev => DateTime.Now < ev.EndT)
             .OrderBy(ev => ev.StartT).ToList();
     }
 
-    public IList<LocalEvent> GetEventFromDay(DateTime date) => EventsDay
+    public IList<ILocalEvent> GetEventFromDay(DateTime date) => EventsDay
         .Where(ev => ev.StartT.Date == date.Date).ToList();
 
     public string IsOnSlot()
     {
-        var eventsSlots = GetEventFromDay(DateTime.Now);
-        Console.WriteLine(eventsSlots.Count);
+        var eventsToday = GetEventFromDay(DateTime.Now);
 
-        if (!eventsSlots.Any())
+        if (!eventsToday.Any())
         {
             return "Disponible pour le reste de la journée";
         }
 
-        if (eventsSlots.First().StartT <= DateTime.Now && eventsSlots.First().EndT > DateTime.Now)
+        var currentEvent = eventsToday.FirstOrDefault(ev => ev.StartT <= DateTime.Now && ev.EndT > DateTime.Now);
+        if (currentEvent != null)
         {
-            return $"Créneau de {eventsSlots.First().StartT.ToShortTimeString()}";
+            return $"Créneau de {currentEvent.StartT.ToShortTimeString()}";
         }
 
-        return !eventsSlots.Skip(1).Any() ? $"Prochain à {eventsSlots.First().StartT.ToShortTimeString()}"
-            : $"Prochain à {eventsSlots.Skip(1).First().StartT.ToShortTimeString()}";
+        return $"Prochain à {eventsToday.First().StartT.ToShortTimeString()}";
     }
 
     public IList<LineSlot> MakeDay() =>
@@ -47,12 +44,12 @@ public class EventManagerService : IEventManagerService
             return new List<LineSlot>();
         }
 
-        var eachTime = new TimeSpan(8,30,0);
+        var eachTime = new TimeSpan(8, 30, 0);
         IList<LineSlot> days = new List<LineSlot>();
         for (int i = 0; i < 18; i++)
         {
-            days.Add(SetColor(eachTime,date));
-            eachTime += new TimeSpan(0,30,0);
+            days.Add(SetColor(eachTime, date));
+            eachTime += new TimeSpan(0, 30, 0);
         }
 
         return days;
@@ -63,37 +60,30 @@ public class EventManagerService : IEventManagerService
         var dateToFetch = dateGiven.Add(eachTime);
         GetEventFromDay(dateToFetch);
         var filtered = _events.Where(ev => dateGiven.Date >= ev.StartT.Date && dateGiven.Date <= ev.EndT.Date).ToList();
-        var eventSelect = filtered.FirstOrDefault(ev => ev.StartT <= dateToFetch  && ev.EndT > dateToFetch)
-                          ?? new LocalEvent("x", DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 58)) , DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 59)));
-        return dateToFetch >= eventSelect.StartT && dateToFetch < eventSelect.EndT ?
-            new LineSlot{TimeKey = new TimeOnly(eachTime.Hours,eachTime.Minutes), Status = "#e30b45"}:
-            new LineSlot{TimeKey = new TimeOnly(eachTime.Hours,eachTime.Minutes), Status = "#08fca7"};
+        var eventSelect = filtered.FirstOrDefault(ev => ev.StartT <= dateToFetch && ev.EndT > dateToFetch)
+                          ?? new LocalEvent("x", DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 58)), DateOnly.FromDateTime(DateTime.Now.Date).ToDateTime(new TimeOnly(23, 59)));
+        return dateToFetch >= eventSelect.StartT && dateToFetch < eventSelect.EndT
+            ? new LineSlot { TimeKey = new TimeOnly(eachTime.Hours, eachTime.Minutes), Status = "#e30b45" }
+            : new LineSlot { TimeKey = new TimeOnly(eachTime.Hours, eachTime.Minutes), Status = "#08fca7" };
     }
 
-    public void AddEvent(LocalEvent localEvent, Users users, int nbrPeople)
+    public void TryAddEvent(ILocalEvent localEvent, IUsers? users, int nbrPeople)
     {
-        if (nbrPeople > _room.Capacite)
-        {
-            throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
-        }
-
         if (users == null)
         {
             throw new UserException("Cet utilisateur n'existe pas");
         }
 
-        try
+        if (_room.Oversized(nbrPeople))
         {
-            _repo.WriteTo(localEvent, users);
+            throw new RoomSizeException("Le nombre de personne est supérieur à celle de la salle");
         }
-        catch (LocalEventException e)
+
+        if (localEvent.IsWeekend())
         {
-            throw new UserException(e.Message);
+            throw new LocalEventException("Ne peut pas être réservé le weekend");
         }
     }
 
-    public IList<LocalEvent> EventsDay
-    {
-        get; set;
-    }
+    public IList<ILocalEvent> EventsDay { get; }
 }

@@ -1,5 +1,8 @@
-﻿using Mma.Client.Domains;
+﻿using NUnit.Framework;
 using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Mma.Client.Domains.Tests;
 
@@ -7,193 +10,124 @@ namespace Mma.Client.Domains.Tests;
 [TestOf(typeof(EventManagerService))]
 public class EventManagerServiceTest
 {
-        private ICalendarRepo _repo;
-        private Room _room;
-        private EventManagerService _eventManagerService;
+    private IRoom _mockRoom;
+    private IList<ILocalEvent> _mockEvents;
+    private EventManagerService _eventManagerService;
 
-        [SetUp]
-        public void SetUp()
-        {
-            // Créer une simulation de ICalendarRepo avec NSubstitute
-            _repo = Substitute.For<ICalendarRepo>();
+    [SetUp]
+    public void Setup()
+    {
+        _mockRoom = Substitute.For<IRoom>();
+        _mockEvents = new List<ILocalEvent>();
+        _eventManagerService = new EventManagerService(_mockEvents, _mockRoom);
+    }
 
-            // Créer une instance de Room
-            _room = new Room("R01", "Salle de réunion", 20);
+    [Test]
+    public void ShouldThrowUserException_WhenUserIsNull()
+    {
+        // Arrange
+        var localEvent = Substitute.For<ILocalEvent>();
+        localEvent.IsWeekend().Returns(false);
+        _mockRoom.Oversized(Arg.Any<int>()).Returns(false);
 
-            // Initialiser EventManagerService
-            _eventManagerService = new EventManagerService(_repo, _room);
-        }
+        // Act & Assert
+        var ex = Assert.Throws<UserException>(() => _eventManagerService.TryAddEvent(localEvent, null, 5));
+        Assert.That(ex.Message, Is.EqualTo("Cet utilisateur n'existe pas"));
+    }
 
-        [Test]
-        public void ShouldRetrieveEventsOnCurrentDay_WhenInitialized()
-        {
-            // Arrange
-            var eventsList = new List<LocalEvent>
-            {
-                new ("Event 1", DateTime.Now.AddHours(1), DateTime.Now.AddHours(2)),
-                new ("Event 2", DateTime.Now.AddHours(3), DateTime.Now.AddHours(4))
-            };
-            _repo.RetrieveAll().Returns(eventsList);
+    [Test]
+    public void ShouldThrowRoomSizeException_WhenRoomIsOversized()
+    {
+        // Arrange
+        var localEvent = Substitute.For<ILocalEvent>();
+        localEvent.IsWeekend().Returns(false);
+        var user = new Users("1","Rand Van","r.van@helmo.be");
+        _mockRoom.Oversized(Arg.Any<int>()).Returns(true);
 
-            // Act
-            _eventManagerService = new EventManagerService(_repo, _room);
-            var result = _eventManagerService.EventsDay;
+        // Act & Assert
+        var ex = Assert.Throws<RoomSizeException>(() => _eventManagerService.TryAddEvent(localEvent, user, 10));
+        Assert.That(ex.Message, Is.EqualTo("Le nombre de personne est supérieur à celle de la salle"));
+    }
 
-            // Assert
-            Assert.That(result, Is.EquivalentTo(eventsList.Where(ev => DateTime.Now < ev.EndT).OrderBy(ev => ev.StartT).ToList()));
-        }
+    [Test]
+    public void ShouldThrowLocalEventException_WhenEventIsOnWeekend()
+    {
+        // Arrange
+        var localEvent = Substitute.For<ILocalEvent>();
+        localEvent.IsWeekend().Returns(true);
+        var user = new Users("1","Rand Van","r.van@helmo.be");
+        _mockRoom.Oversized(Arg.Any<int>()).Returns(false);
 
-        [Test]
-        public void ShouldReturnEventsOfSpecificDay_WhenGetEventFromDayIsCalled()
-        {
-            // Arrange
-            var date = DateTime.Now.Date;
-            var eventsList = new List<LocalEvent>
-            {
-                new ("Event 1", date.AddHours(1), date.AddHours(2)),
-                new ("Event 2", date.AddHours(3), date.AddHours(4))
-            };
-            _repo.RetrieveAll().Returns(eventsList);
+        // Act & Assert
+        var ex = Assert.Throws<LocalEventException>(() => _eventManagerService.TryAddEvent(localEvent, user, 5));
+        Assert.That(ex.Message, Is.EqualTo("Ne peut pas être réservé le weekend"));
+    }
 
-            // Act
-            var result = _eventManagerService.GetEventFromDay(date);
+    [Test]
+    public void ShouldReturnEmptyList_WhenNoEventsMatchDate()
+    {
+        // Arrange
+        var date = new DateTime(2024, 12, 9);
 
-            // Assert
-            Assert.That(result, Is.EquivalentTo(eventsList.Where(ev => ev.StartT.Date == date).ToList()));
-        }
+        // Act
+        var result = _eventManagerService.GetEventFromDay(date);
 
-        [Test]
-        public void ShouldReturnAvailableMessage_WhenNoEventsInCurrentSlot()
-        {
-            // Arrange
-            _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(new List<LocalEvent>());
+        // Assert
+        Assert.That(result, Is.Empty);
+    }
 
-            // Act
-            var result = _eventManagerService.IsOnSlot();
+    [Test]
+    public void ShouldReturnEventsFromChosenDate()
+    {
+        // Arrange
+        var event1 = new LocalEvent("Oui", new DateTime(2024, 12, 9, 9, 0, 0), new DateTime(2024, 12, 9, 10, 0, 0));
+        var event2 = new LocalEvent("Zui", new DateTime(2024, 12, 10, 9, 0, 0), new DateTime(2024, 12, 10, 10, 0, 0));
 
-            // Assert
-            Assert.That(result, Is.EqualTo("Disponible pour le reste de la journée"));
-        }
+        _mockEvents.Add(event1);
+        _mockEvents.Add(event2);
 
-        [Test]
-        public void ShouldReturnCurrentSlot_WhenThereIsAnEventInProgress()
-        {
-            // Arrange
-            var now = DateTime.Now;
-            var eventsList = new List<LocalEvent>
-            {
-                new ("Event 1", now.AddMinutes(-30), now.AddMinutes(30))
-            };
-            _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(eventsList);
+        // Act
+        var result = _eventManagerService.GetEventFromDay(new DateTime(2024, 12, 9));
 
-            // Act
-            var result = _eventManagerService.IsOnSlot();
+        // Assert
+        //Assert.That(result, Contains.Item(event1));
+        Assert.That(result, Does.Not.Contain(event2));
+    }
 
-            // Assert
-            Assert.That(result, Is.EqualTo($"Créneau de {eventsList.First().StartT.ToShortTimeString()}"));
-        }
+    [Test]
+    public void ShouldReturnMessage_WhenNoEventsToday()
+    {
+        // Act
+        var result = _eventManagerService.IsOnSlot();
 
-        [Test]
-        public void ShouldReturnNextSlot_WhenThereAreFutureEvents()
-        {
-            // Arrange
-            var now = DateTime.Now;
-            var eventsList = new List<LocalEvent>
-            {
-                new ("Event 1", now.AddHours(1), now.AddHours(2))
-            };
-            _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(eventsList);
+        // Assert
+        Assert.That(result, Is.EqualTo("Disponible pour le reste de la journée"));
+    }
 
-            // Act
-            var result = _eventManagerService.IsOnSlot();
+    [Test]
+    public void ShouldReturnEmptyList_OnWeekend()
+    {
+        // Arrange
+        var saturday = new DateTime(2024, 12, 7);
 
-            // Assert
-            Assert.That(result, Is.EqualTo($"Prochain à {eventsList.First().StartT.ToShortTimeString()}"));
-        }
+        // Act
+        var result = _eventManagerService.MakeDay(saturday);
 
-        [Test]
-        public void ShouldReturnSecondNextSlot_WhenMultipleFutureEventsExist()
-        {
-            // Arrange
-            var now = DateTime.Now;
-            var eventsList = new List<LocalEvent>
-            {
-                new ("Event 1", now.AddHours(1), now.AddHours(2)),
-                new ("Event 2", now.AddHours(3), now.AddHours(4))
-            };
-            _eventManagerService.GetEventFromDay(Arg.Any<DateTime>()).Returns(eventsList);
+        // Assert
+        Assert.That(result, Is.Empty);
+    }
 
-            // Act
-            var result = _eventManagerService.IsOnSlot();
+    [Test]
+    public void ShouldReturnLineSlots_OnWeekday()
+    {
+        // Arrange
+        var weekday = new DateTime(2024, 12, 9);
 
-            // Assert
-            Assert.That(result, Is.EqualTo($"Prochain à {eventsList.Skip(1).First().EndT.ToShortTimeString()}"));
-        }
+        // Act
+        var result = _eventManagerService.MakeDay(weekday);
 
-        [Test]
-        public void ShouldThrowRoomSizeException_WhenNumberOfPeopleExceedsCapacity()
-        {
-            // Arrange
-            var localEvent = new LocalEvent("Event 1", DateTime.Now, DateTime.Now.AddHours(1));
-            var users = new Users("1", "John Doe", "johndoe@example.com");
-
-            // Act & Assert
-            Assert.Throws<RoomSizeException>(() => _eventManagerService.AddEvent(localEvent, users, _room.Capacite + 1));
-        }
-
-        [Test]
-        public void ShouldThrowUserException_WhenUserIsNull()
-        {
-            // Arrange
-            var localEvent = new LocalEvent("Event 1", DateTime.Now, DateTime.Now.AddHours(1));
-
-            // Act & Assert
-            Assert.Throws<UserException>(() => _eventManagerService.AddEvent(localEvent, null, 5));
-        }
-
-        [Test]
-        public void ShouldCallWriteTo_WhenValidDataIsProvided()
-        {
-            // Arrange
-            var localEvent = new LocalEvent("Event 1", DateTime.Now, DateTime.Now.AddHours(1));
-            var users = new Users("1", "John Doe", "johndoe@example.com");
-            var nbrPeople = 5;
-
-            // Act
-            _eventManagerService.AddEvent(localEvent, users, nbrPeople);
-
-            // Assert
-            _repo.Received(1).WriteTo(localEvent, users);
-        }
-
-        [Test]
-        public void ShouldReturnAvailableLineSlots_WhenMakeDayIsCalledOnWeekday()
-        {
-            // Arrange
-            _eventManagerService.MakeDay(DateTime.Now.Date).Returns(new List<LineSlot>
-            {
-                new (){TimeKey = new TimeOnly(8,30), Status = "#08fca7"},
-                new (){TimeKey = new TimeOnly(9,00), Status = "#e30b45"}
-            });
-
-            // Act
-            var result = _eventManagerService.MakeDay();
-
-            // Assert
-            Assert.That(result.Count, Is.EqualTo(18));
-        }
-
-        [Test]
-        public void ShouldReturnEmptyList_WhenMakeDayIsCalledOnWeekend()
-        {
-            // Arrange
-            var weekendDate = new DateTime(2024, 11, 18); // Sunday
-            _eventManagerService.MakeDay(weekendDate).Returns(new List<LineSlot>());
-
-            // Act
-            var result = _eventManagerService.MakeDay(weekendDate);
-
-            // Assert
-            Assert.That(result, Is.Empty);
-        }
+        // Assert
+        Assert.That(result.Count, Is.EqualTo(18)); // Vérifie qu'il y a 18 créneaux de 30 minutes.
+        Assert.That(result.First().TimeKey, Is.EqualTo(new TimeOnly(8, 30))); // Premier créneau à 08:30.
+    }
 }

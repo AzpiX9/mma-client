@@ -1,6 +1,6 @@
 ﻿namespace Mma.Client.Domains;
 
-public class Room
+public class Room : IRoom
 {
     private int _capacite;
     private string _name;
@@ -28,4 +28,6 @@ public class Room
     {
         get => _capacite; set => _capacite = value;
     }
+
+    public bool Oversized(int given) => given > _capacite;
 }

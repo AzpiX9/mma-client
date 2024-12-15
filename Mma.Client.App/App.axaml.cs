@@ -54,7 +54,8 @@ public partial class App : Application
 
                     //var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
                     //ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
-                    ICalendarRepo calRepo = new EvsDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+                    var mySqlConnectionString = $"Server={ipPort[0]};Port={int.Parse(ipPort[1])};Database=Q210138;User ID={connectionString[1].Split('=')[1]};Password={connectionString[2].Split('=')[1]}";
+                    ICalendarRepo calRepo = new EvsDbRepo(mySqlConnectionString,_room.IdRoom);
                     IEventManagerService manager = new EventManagerService(calRepo.RetrieveAll(),_room);
                     IServiceRepo servicesRepo = new ServiceDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
 

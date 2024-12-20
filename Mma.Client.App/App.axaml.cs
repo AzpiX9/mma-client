@@ -51,14 +51,15 @@ public partial class App : Application
 
                     var connectionString = options.DbArg.Split(';');
                     var ipPort = connectionString[0].Split(':');
-                    var userRepo = new UserDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+                    var ids = ipPort[0].Split('@');
+                    var userRepo = new UserDbRepo(ids[1],int.Parse(ipPort[1]),ids[0],connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
 
                     //var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
                     //ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
-                    var mySqlConnectionString = $"Server={ipPort[0]};Port={int.Parse(ipPort[1])};Database=Q210138;User ID={connectionString[1].Split('=')[1]};Password={connectionString[2].Split('=')[1]}";
+                    var mySqlConnectionString = $"Server={ids[1]};Port={int.Parse(ipPort[1])};Database=Q210138;User ID={connectionString[1].Split('=')[1]};Password={connectionString[2].Split('=')[1]}";
                     ICalendarRepo calRepo = new EvsDbRepo(mySqlConnectionString,_room.IdRoom);
                     IEventManagerService manager = new EventManagerService(calRepo.RetrieveAll(),_room);
-                    IServiceRepo servicesRepo = new ServiceDbRepo(ipPort[0],int.Parse(ipPort[1]),"Q210138",connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+                    IServiceRepo servicesRepo = new ServiceDbRepo(ids[1],int.Parse(ipPort[1]),ids[0],connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
@@ -89,16 +90,16 @@ public partial class App : Application
 
         var connectionString = path.Split(';');
         var ipPort = connectionString[0].Split(':');
-        //var ids = ipPort[0].Split('@');
+        var ids = ipPort[0].Split('@');
 
-        if (!MyRegex().IsMatch(ipPort[0]) || int.Parse(ipPort[1]) > 65535)
+        if (!MyRegex().IsMatch(ids[1]) || int.Parse(ipPort[1]) > 65535)
         {
             return false;
         }
 
         try
         {
-            IRepo<IRoom> roomRepo = new RoomDbRepo(ipPort[0], int.Parse(ipPort[1]), "Q210138", connectionString[1].Split('=')[1], connectionString[2].Split('=')[1]);
+            IRepo<IRoom> roomRepo = new RoomDbRepo(ids[1], int.Parse(ipPort[1]), ids[0], connectionString[1].Split('=')[1], connectionString[2].Split('=')[1]);
             _room = roomRepo[roomId];
             return roomRepo.RetrieveAll().Contains(_room);
         }

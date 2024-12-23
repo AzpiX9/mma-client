@@ -52,7 +52,8 @@ public class EvsCalRepo : ICalendarRepo
     private EventDto Parse(CalendarEvent eventGiven) =>
         new(eventGiven.Summary, eventGiven.DtStart.AsUtc, eventGiven.DtEnd.AsUtc);
 
-    public IList<ILocalEvent> RetrieveAll() => _events;
+    public IList<ILocalEvent> RetrieveAll()
+    => _events;
 
     public ILocalEvent this[string id]
     {
@@ -94,17 +95,14 @@ public class EvsCalRepo : ICalendarRepo
             Organizer = new Organizer($"{organizer.NomFull}_{organizer.IdUser}_{organizer.EMail}"),
         };
 
-        if (cal.Events.Any(e => EventsOverlap(newEvent, e)))
-        {
-            throw new LocalEventException($"Créneau {obj.Debut} déja occupé");
-        }
-
         cal.Events.Add(newEvent);
-        _events.Add(obj.ToLocalEvent());
-        _lastId = newEvent.DtStamp.ToString();
+
+        _events.Add(BookingDTO.ChangeToLE(obj));
+        _lastId = newEvent.DtStamp?.ToString();
         var serializer = new CalendarSerializer();
         File.WriteAllText(_pathFile, serializer.SerializeToString(cal));
         Console.WriteLine("Success");
+        Read();
     }
 
     public string LastId => _lastId;

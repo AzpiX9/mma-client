@@ -1,4 +1,6 @@
-﻿namespace Mma.Client.Infrastructures.Tests;
+﻿using Mma.Client.Domains;
+
+namespace Mma.Client.Infrastructures.Tests;
 
 public class RoomCsvRepoTest
 {
@@ -54,11 +56,7 @@ public class RoomCsvRepoTest
     }
 
     [Test]
-    public void ShouldThrowException_WhenGivenFilepathNotExists()
-    {
+    public void ShouldThrowException_WhenGivenFilepathNotExists() =>
         // Arrange & Act & Assert
-        Assert.That(() => new RoomCsvRepo("nonexistent.csv"), Throws.TypeOf<FileNotFoundException>());
-    }
-
-
+        Assert.That(() => new RoomCsvRepo("nonexistent.csv"), Throws.TypeOf<CsvException>());
 }

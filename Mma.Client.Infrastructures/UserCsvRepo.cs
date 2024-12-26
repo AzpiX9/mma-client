@@ -10,28 +10,27 @@ public class UserCsvRepo : IRepo<Users>
     public UserCsvRepo(string filePath)
     {
         _filePath = filePath;
-        Read();
+        try
+        {
+            Read();
+        }
+        catch (FileNotFoundException e)
+        {
+            throw new CsvException("fichier invalide",e);
+        }
     }
 
     public void Read()
     {
         _users.Clear();
-        using (StreamReader fs = new StreamReader(_filePath))
+
+        using StreamReader fs = new StreamReader(_filePath);
+        string? line;
+
+        while ((line = fs.ReadLine()) != null)
         {
-            string? line;
-            try
-            {
-                while ((line = fs.ReadLine()) != null)
-                {
-                    var lineSplit = line.Split(";");
-                    _users.Add(new Users(lineSplit[0],$"{lineSplit[1]}_{lineSplit[2]}", lineSplit[3]));
-                }
-            }
-            catch (IOException e)
-            {
-                Console.WriteLine(e);
-                throw;
-            }
+            var lineSplit = line.Split(";");
+            _users.Add(new Users(lineSplit[0],$"{lineSplit[1]}_{lineSplit[2]}", lineSplit[3]));
         }
     }
 

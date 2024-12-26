@@ -28,5 +28,5 @@ public interface IMainView
 
     public IList<string>? SelectedServices {get; set; }
 
-    public ObservableCollection<string> PossibleServices { get; set; }
+    public IList<string> PossibleServices { get; set; }
 }

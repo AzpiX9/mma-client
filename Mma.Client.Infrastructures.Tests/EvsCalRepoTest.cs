@@ -83,10 +83,10 @@ public class EvsCalRepoTest
         public void ShouldWriteEvent_WhenEventIsValidAndNotWeekend()
         {
             // Arrange
-            var newEvent = new LocalEvent("New Event", new DateTime(2024, 11, 18, 10, 0, 0), new DateTime(2024, 11, 18, 11, 0, 0));
-            var user = new Users("user1", "John Doe", "john.doe@example.com");
+            var newEvent = new LocalEvent("New Event", new DateTime(2025, 11, 18, 10, 0, 0), new DateTime(2025, 11, 18, 11, 0, 0));
+            var user = new Users("A123456", "John Doe", "john.doe@example.com");
 
-            var bookingEvent = new BookingCreating(_roomId,user.IdUser, new DateTime(2024, 11, 18, 10, 0, 0), new DateTime(2024, 11, 18, 11, 0, 0),"Weekend Event",6); // 22 novembre 2024 est un vendredi
+            var bookingEvent = new BookingCreating(_roomId,user.IdUser, new DateTime(2025, 11, 18, 10, 0, 0), new DateTime(2025, 11, 18, 11, 0, 0),"New Event",6); // 22 novembre 2024 est un vendredi
 
             // Act
             _repo.WriteTo(bookingEvent, user);
@@ -94,7 +94,7 @@ public class EvsCalRepoTest
             // Assert
             // Vérifier que l'événement a bien été ajouté
             var events = _repo.RetrieveAll();
-            Assert.That(events, Contains.Item(newEvent));
+            Assert.That(events.Contains(newEvent), Is.True);
         }
 
         [Test]

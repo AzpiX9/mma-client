@@ -7,13 +7,13 @@ public class MainPresenter
 {
     private readonly IMainView _view;
     private readonly IEventManagerService _managerService;
-    private readonly IRepoManager _manager;
+    private readonly IRepoManager _managerRepo;
 
-    public MainPresenter(IMainView view, IEventManagerService managerService, IRepoManager manager)
+    public MainPresenter(IMainView view, IEventManagerService managerService, IRepoManager managerRepo)
     {
         _view = view;
         _managerService = managerService;
-        _manager = manager;
+        _managerRepo = managerRepo;
     }
 
     public void Launch(string name, DateTime dateLaunch)
@@ -21,7 +21,7 @@ public class MainPresenter
         //Initalisation des données
         _view.RoomName = name;
         _view.Items = _managerService.GetEventFromDay(DateTime.Now).Select(a => new LocalEventViewModel(a.Summary,TimeOnly.FromDateTime(a.StartT),TimeOnly.FromDateTime(a.EndT))).ToList();
-        _view.PossibleServices = new ObservableCollection<string>(_manager.GetAllServices());
+        _view.PossibleServices = new ObservableCollection<string>(_managerRepo.AllServices);
 
         var message = _managerService.IsOnSlot();
         _view.DateOf = $"{dateLaunch.ToLongDateString()}, {message}";
@@ -50,18 +50,18 @@ public class MainPresenter
         }
     }
 
-    public void OnEventCreated()
+    private void OnEventCreated()
     {
         var services = _view.SelectedServices;
         Console.WriteLine(services.Count);
         try
         {
             var matricule = _view.UserMatricule.Item1;
-            var user = _manager.RetriveAnyUserFromMatr(matricule);
+            var user = _managerRepo.RetriveAnyUserFromMatr(matricule);
             var sizeGiven = _view.UserMatricule.Item2;
             _managerService.TryAddEvent(_view.EventCreating.Transform(_view.RoomName).ToLocalEvent(), user, sizeGiven);
             _view.Items = _managerService.GetEventFromDay(DateTime.Now).Select(a => new LocalEventViewModel(a.Summary,TimeOnly.FromDateTime(a.StartT),TimeOnly.FromDateTime(a.EndT))).ToList();
-            _manager.WriteNewEvent(_view.EventCreating.Transform(_view.RoomName), _view.SelectedServices);
+            _managerRepo.WriteNewEvent(_view.EventCreating.Transform(_view.RoomName), _view.SelectedServices);
             _view.WorkingDay = _managerService.MakeDay().Select(lineslotVM => new LineSlotViewModel(lineslotVM.TimeKey,lineslotVM.Status)).ToList();
         }
         catch (RoomSizeException e)

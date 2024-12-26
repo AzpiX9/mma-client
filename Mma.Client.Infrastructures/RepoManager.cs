@@ -8,17 +8,19 @@ public class RepoManager : IRepoManager
     private readonly ICalendarRepo _repo;
     private readonly IServiceRepo _servo;
     private readonly IRepo<Users> _userRepo;
+    private readonly string _provider;
 
-    public RepoManager(ICalendarRepo repo, IServiceRepo servo, IRepo<Users> userRepo)
+    public RepoManager(ICalendarRepo repo, IServiceRepo servo, IRepo<Users> userRepo, string provider)
     {
         _repo = repo;
         _servo = servo;
         _userRepo = userRepo;
+        _provider = provider;
     }
 
-    public IList<ILocalEvent> GetEvents() => _repo.RetrieveAll();
+    public IList<ILocalEvent> Events => _repo.RetrieveAll();
 
-    public IList<string> GetAllServices() => _servo.RetrieveAll();
+    public IList<string> AllServices => _servo.RetrieveAll();
 
     public void WriteNewEvent(BookingCreating booking, IList<string> services)
     {

@@ -1,5 +1,6 @@
-﻿using Mma.Client.Domains;
-using MySql.Data.MySqlClient;
+﻿using System.Data;
+using System.Data.Common;
+using Mma.Client.Domains;
 
 namespace Mma.Client.Infrastructures;
 
@@ -7,35 +8,38 @@ public class RoomDbRepo : IRepo<IRoom>
 {
     private string _connectionString;
     private IList<IRoom> _rooms = new List<IRoom>();
+    private string _provider;
 
-    public RoomDbRepo(string ip, int port, string database,string user, string password)
+    public RoomDbRepo(string connectionString, string provider)
     {
-        _connectionString = $"Server={ip};Port={port};Database={database};User ID={user};Password={password}";
+        _provider = provider;
+        _connectionString = connectionString;
+        //_connectionString = $"Server={ip};Port={port};Database={database};User ID={user};Password={password}";
         Read();
     }
 
     public void Read()
     {
         _rooms.Clear();
-        using (var connection = new MySqlConnection(_connectionString))
+        var factory = DbProviderFactories.GetFactory(_provider);
+        var query = "SELECT * FROM Rooms";
+
+        using var connection = factory.CreateConnection();
+        connection.ConnectionString = _connectionString;
+        connection.Open();
+
+        using var command = factory.CreateCommand();
+        command.Connection = connection;
+        command.CommandText = query;
+
+        using IDataReader reader = command.ExecuteReader();
+        while (reader.Read())
         {
-            connection.Open();
-            var query = "SELECT * FROM Rooms";
-            using (var command = new MySqlCommand(query, connection))
-            {
-                var reader = command.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    var temp = new Room(
-                        reader.GetString(0),
-                        reader.GetString(1),
-                        reader.GetInt32(2));
-                    _rooms.Add(temp);
-                }
-
-                reader.Dispose();
-            }
+            var temp = new Room(
+                reader["idRoom"].ToString(),
+                reader["roomName"].ToString(),
+                reader.GetInt32(2));
+            _rooms.Add(temp);
         }
     }
 

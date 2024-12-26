@@ -1,4 +1,5 @@
 using System;
+using System.Data.Common;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -19,6 +20,7 @@ namespace Mma.Client.App;
 public partial class App : Application
 {
     private IRoom? _room;
+    private const string _provider = "MySql.Data.MySqlClient";
 
     private static readonly ILogger Logger = new LoggerConfiguration()
         .WriteTo
@@ -43,28 +45,29 @@ public partial class App : Application
                 })
                 .WithParsed(options =>
                 {
+                    DbProviderFactories.RegisterFactory(_provider,MySqlClientFactory.Instance);
                     if(!Check(options.DbArg, options.RoomArg)){
                         ClosingProcess(desktop);
                         Console.WriteLine("closing..");
                         return;
                     }
-
                     var connectionString = options.DbArg.Split(';');
                     var ipPort = connectionString[0].Split(':');
                     var ids = ipPort[0].Split('@');
-                    var userRepo = new UserDbRepo(ids[1],int.Parse(ipPort[1]),ids[0],connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+                    var mySqlConnectionString = $"Server={ids[1]};Port={int.Parse(ipPort[1])};Database={ids[0]};User ID={connectionString[1].Split('=')[1]};Password={connectionString[2].Split('=')[1]}";
+
+                    var userRepo = new UserDbRepo(mySqlConnectionString,_provider);
 
                     //var userRepo = new UserCsvRepo(options.PathArg+"users.csv");
                     //ICalendarRepo calRepo = new EvsCalRepo(options.PathArg+"Event.ics",options.RoomArg);
-                    var mySqlConnectionString = $"Server={ids[1]};Port={int.Parse(ipPort[1])};Database=Q210138;User ID={connectionString[1].Split('=')[1]};Password={connectionString[2].Split('=')[1]}";
-                    ICalendarRepo calRepo = new EvsDbRepo(mySqlConnectionString,_room.IdRoom);
+                    var calRepo = new EvsDbRepo(mySqlConnectionString,_provider,_room.IdRoom);
                     IEventManagerService manager = new EventManagerService(calRepo.RetrieveAll(),_room);
-                    IServiceRepo servicesRepo = new ServiceDbRepo(ids[1],int.Parse(ipPort[1]),ids[0],connectionString[1].Split('=')[1],connectionString[2].Split('=')[1]);
+                    IServiceRepo servicesRepo = new ServiceDbRepo(mySqlConnectionString,_provider);
 
                     Logger.Information("Launching app");
                     _mainWindow = new MainWindow();
                     desktop.MainWindow = _mainWindow;
-                    var repoManager = new RepoManager(calRepo, servicesRepo,userRepo);
+                    var repoManager = new RepoManager(calRepo, servicesRepo,userRepo,_provider);
                     var presenter = new MainPresenter(_mainWindow,manager,repoManager);
                     desktop.MainWindow.Opened += (sender, args) => presenter.Launch(name:$"{_room.IdRoom}",dateLaunch:DateTime.Now);
                 });
@@ -99,7 +102,8 @@ public partial class App : Application
 
         try
         {
-            IRepo<IRoom> roomRepo = new RoomDbRepo(ids[1], int.Parse(ipPort[1]), ids[0], connectionString[1].Split('=')[1], connectionString[2].Split('=')[1]);
+            var mySqlConnectionString = $"Server={ids[1]};Port={int.Parse(ipPort[1])};Database={ids[0]};User ID={connectionString[1].Split('=')[1]};Password={connectionString[2].Split('=')[1]}";
+            IRepo<IRoom> roomRepo = new RoomDbRepo(mySqlConnectionString,_provider);
             _room = roomRepo[roomId];
             return roomRepo.RetrieveAll().Contains(_room);
         }

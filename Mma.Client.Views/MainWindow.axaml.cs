@@ -11,7 +11,7 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
     public new event PropertyChangedEventHandler? PropertyChanged;
     private string _occupationColor = "#000000";
     private ObservableCollection<string> _possibleServices = [];
-    private IList<string> _services = [];
+    private IList<string> _servicesChosen = [];
 
     private readonly ObservableCollection<LocalEventViewModel> _events =
     [
@@ -48,16 +48,16 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
 
     public IList<string>? SelectedServices
     {
-        get => _services;
+        get => _servicesChosen;
         set
         {
-            if (Equals(value, _services) || (value is null))
+            if (Equals(value, _servicesChosen) || (value is null))
             {
                 return;
             }
 
-            _services.Clear();
-            _services = value;
+            _servicesChosen.Clear();
+            _servicesChosen = value;
         }
     }
 
@@ -161,12 +161,12 @@ public partial class MainWindow : Window, IMainView, INotifyPropertyChanged
         }
     }
 
-    public ObservableCollection<string> PossibleServices
+    public IList<string> PossibleServices
     {
         get => _possibleServices;
         set
         {
-            if (value == _possibleServices)
+            if (Equals(_possibleServices, value))
             {
                 return;
             }

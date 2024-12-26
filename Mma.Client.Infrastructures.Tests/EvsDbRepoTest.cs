@@ -1,10 +1,6 @@
-﻿using Mma.Client.Infrastructures;
-using NUnit.Framework;
-using System;
-using System.Collections.Generic;
-using System.Data.Common;
-using System.Data.SQLite;
+﻿using System.Data.Common;
 using Microsoft.Data.Sqlite;
+using Mma.Client.Domains;
 
 namespace Mma.Client.Infrastructures.Tests;
 
@@ -15,10 +11,14 @@ public class EvsDbRepoTest
     private string DatabaseFilePath => Path.Join("Resources", "dbTests.sqlite");
     private string ConnectionString => $"Data Source={DatabaseFilePath};";
     private string _provider = "Microsoft.Data.Sqlite";
+    private SqliteConnection _connection;
+    private readonly IUsers _user = new Users("A123456","Jean Dupont","j.dupont@helmo.be");
 
     [SetUp]
     public void SetUp()
     {
+        _connection = new SqliteConnection(ConnectionString);
+        _connection.Open();
         // Vérification que le fichier SQLite existe
         if (!File.Exists(DatabaseFilePath))
         {
@@ -65,6 +65,7 @@ public class EvsDbRepoTest
         using var command = connection.CreateCommand();
         command.CommandText = "DROP TABLE Reservation;";
         command.ExecuteNonQuery();
+        _connection.Dispose();
     }
 
     [Test]
@@ -86,5 +87,52 @@ public class EvsDbRepoTest
             Assert.That(new DateTime(2024, 12, 13, 8, 0, 0), Is.EqualTo(event1.StartT));
             Assert.That(new DateTime(2024, 12, 13, 10, 0, 0), Is.EqualTo(event1.EndT));
         });
+    }
+
+    [Test]
+    public void ShouldWriteToDatabaseOnWeekday()
+    {
+        var repo = new EvsDbRepo(ConnectionString, _provider, "A101");
+        var booking = new BookingCreating
+        (
+            "A101",
+            "A123456",
+            new DateTime(2024, 12, 26),  // A Thursday
+            new DateTime(2024, 12, 26, 14, 0, 0),
+            "Meeting",
+            10
+        );
+
+        repo.WriteTo(booking, _user);
+
+        var count = GetReservationCount();
+        Assert.That(count,Is.EqualTo(3));
+    }
+
+    [Test]
+    public void Should_WriteOnDB_WithCorrectParameters()
+    {
+        var repo = new EvsDbRepo(ConnectionString, _provider, "A101");
+        var booking = new BookingCreating
+        (
+             "A101",
+             "A123456",
+             new DateTime(2024, 12, 26, 9, 0, 0),
+             new DateTime(2024, 12, 26, 11, 0, 0),
+             "Training",
+             20
+        );
+
+        repo.WriteTo(booking, _user);
+
+        var count = GetReservationCount();
+        Assert.That(count, Is.EqualTo(3));
+    }
+
+    private int GetReservationCount()
+    {
+        var command = _connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM Reservation";
+        return Convert.ToInt32(command.ExecuteScalar());
     }
 }

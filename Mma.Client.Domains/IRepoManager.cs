@@ -2,9 +2,9 @@
 
 public interface IRepoManager
 {
-    IList<ILocalEvent> GetEvents();
+    IList<ILocalEvent> Events { get; }
 
-    IList<string> GetAllServices();
+    IList<string> AllServices { get; }
 
     void WriteNewEvent(BookingCreating booking, IList<string> services);
 

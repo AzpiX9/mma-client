@@ -58,8 +58,8 @@ public class EvsDbRepo : ICalendarRepo
     public void WriteTo(BookingCreating obj, IUsers usr)
     {
         var factory = DbProviderFactories.GetFactory(_provider);
-        const string query = "INSERT INTO Reservation(salle, matricule, jourReservation, debut, fin, description, nbPersonnes)"+
-                             "VALUES(@idSalle, @userMatr, @jour, @debut, @fin, @description, @nbPersonnes); SELECT last_insert_id();";
+        var query = "INSERT INTO Reservation(salle, matricule, jourReservation, debut, fin, description, nbPersonnes)"+
+                             "VALUES(@idSalle, @userMatr, @jour, @debut, @fin, @description, @nbPersonnes);"+DialectInsertedID();
 
         if (obj.IsWeekend())
         {
@@ -83,6 +83,15 @@ public class EvsDbRepo : ICalendarRepo
 
         _events.Add(BookingDTO.ChangeToLE(obj));
     }
+
+    private string DialectInsertedID() =>
+        _provider switch
+        {
+            //INSERER D'AUTRES DB
+            // UwU
+            "Microsoft.Data.Sqlite" => "SELECT last_insert_rowid();",
+            _ => "SELECT last_insert_id();"
+        };
 
     private static DbParameter CreateParameter(DbCommand baseCommand,string parameterName, object value, DbType dbType)
     {

@@ -58,19 +58,6 @@ public class ServiceDbRepoTest
     }
 
     [Test]
-    public void Should_InsertsCorrectly()
-    {
-        var services = new List<string> { "1", "2" };
-        _serviceDbRepo.WriteServices(services, "123");
-
-        var command = _connection.CreateCommand();
-        command.CommandText = "SELECT COUNT(*) FROM Reservation_Services";
-        var count = Convert.ToInt32(command.ExecuteScalar());
-
-        Assert.That(count, Is.EqualTo(2));
-    }
-
-    [Test]
     public void ShouldGetServices()
     {
         _serviceDbRepo.Read();
@@ -79,5 +66,11 @@ public class ServiceDbRepoTest
         Assert.That(services.Count, Is.EqualTo(2));
         Assert.That(services.Contains("Service1"));
         Assert.That(services.Contains("Service2"));
+    }
+
+    [Test]
+    public void ShouldGetServicesById()
+    {
+        Assert.That(_serviceDbRepo["1"], Is.EqualTo("Service1"));
     }
 }

@@ -1,4 +1,5 @@
-﻿using Mma.Client.Infrastructures;
+﻿using Mma.Client.Domains;
+using Mma.Client.Infrastructures;
 
 namespace Mma.Client.Infrastructures.Tests;
 
@@ -72,6 +73,6 @@ public class UserCsvRepoTests
         var filePath = "nonexistent.csv";
 
         // Act & Assert
-        Assert.That(() => new UserCsvRepo(filePath), Throws.TypeOf<FileNotFoundException>());
+        Assert.That(() => new UserCsvRepo(filePath), Throws.TypeOf<CsvException>());
     }
 }

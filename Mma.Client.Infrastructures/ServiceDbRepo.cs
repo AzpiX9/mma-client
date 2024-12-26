@@ -41,7 +41,7 @@ public class ServiceDbRepo : IServiceRepo
 
     public IList<string> RetrieveAll() => _possiblesServices.Select(x => x.Value).ToList();
 
-    public string this[string id] => throw new NotImplementedException();
+    public string this[string id] => _possiblesServices[id];
 
     public void WriteServices(IList<string> services, string bookingId)
     {
